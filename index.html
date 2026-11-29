@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desboves hexagon · Billiard simulator</title>
+<style>
+:root{color-scheme:light;--paper:#f6f6f1;--panel:#fffefa;--ink:#1c373d;--muted:#596d70;--line:#c5cfcb;--blue:#175bc1;--dark:#183f54;--tint:#e9efef;--serif:Georgia,"Times New Roman",serif;--sans:"Avenir Next","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 var(--sans);-webkit-text-size-adjust:100%}
+main{max-width:1530px;margin:auto;padding:clamp(18px,2.5vw,39px) clamp(15px,3.5vw,56px) 30px}
+header{display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid #a7b6b4;padding-bottom:18px}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.15}
+h1{font-size:clamp(32px,4.1vw,62px);letter-spacing:-.048em}header p{color:var(--muted);margin-top:7px}header .ref{flex:none;font:19px var(--serif);color:var(--muted)}
+.workbench{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(295px,.92fr);gap:clamp(18px,2.4vw,38px);margin-top:20px}
+figure{min-width:0;margin:0}.figure-head,.head-row,.transport,.track,.readout,.pair,.label-option{display:flex;align-items:center}.figure-head,.head-row,.readout{justify-content:space-between;gap:12px}
+h2{font-size:clamp(23px,2.0vw,32px);letter-spacing:-.025em}.figure-head{margin-bottom:9px;min-height:33px}
+.stage{height:clamp(320px,min(38.7vw,53vh),580px);background:#fcfbf8;border:1px solid var(--line);position:relative}
+#table{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.label-option{gap:6px;font-size:14px;color:var(--muted);cursor:pointer}
+input[type=checkbox]{accent-color:var(--dark);width:16px;height:16px}
+button,input,select{font:inherit;color:var(--ink)}
+button{cursor:pointer;background:var(--panel);border:1px solid #adbdbb;border-radius:5px;padding:7px 12px;min-height:37px;font-size:14px;font-weight:550;white-space:nowrap}
+button:hover:enabled,select:hover{border-color:#587b81;background:#f0f5f4}button:disabled{opacity:.43;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid #699dad;outline-offset:2px}
+button#play{color:white;background:var(--dark);border-color:var(--dark);min-width:89px}button#play:hover:enabled{background:#264f67}
+.controls{background:var(--tint);border:1px solid var(--line);border-top:0;padding:12px 15px 10px}
+.transport{gap:7px;flex-wrap:wrap}.speedlabel{margin-left:auto;font-size:13px;color:var(--muted)}
+select,input[type=text],input[type=number]{background:var(--panel);border:1px solid #b6c3c1;border-radius:4px;min-height:36px;padding:6px 9px;font-size:15px;min-width:0}
+.track{gap:12px;margin-top:10px}.track input{min-width:0;flex:1;accent-color:var(--dark);cursor:pointer}
+#distance{min-width:108px;font-size:13px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.readout{align-items:baseline;margin-top:7px;font-size:14px}.counts{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}
+aside{min-width:0;border-left:1px solid var(--line);padding-left:clamp(15px,2vw,30px)}
+aside h2{margin:2px 0 21px}
+.unit{font-size:13px;color:var(--muted)}
+.fieldset{padding-bottom:16px;margin-bottom:15px;border-bottom:1px solid var(--line)}
+h3{font-size:21px;letter-spacing:-.02em}.pair{gap:10px;align-items:end;margin-top:9px}
+.field{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}.field label{font-size:13px;font-weight:550;color:var(--muted)}
+.hint,.err,.example{font-size:13px;color:var(--muted);line-height:1.45;margin-top:7px}
+.err{color:#98442e}.err:empty{display:none}
+input[aria-invalid=true]{border-color:#a7472d;background:#fff6f1}
+#reverse{min-height:31px;padding:3px 9px;font-size:13px}
+.bottom{padding-top:1px}.bottom button{min-width:120px;border-color:#9cafb3}
+#status.warn{color:#98442e}
+@media(max-width:900px){main{padding:19px}.workbench{grid-template-columns:minmax(0,1.65fr) minmax(240px,1fr);gap:15px}.stage{height:clamp(285px,45vw,440px)}aside{padding-left:16px}.controls{padding:10px}.speedlabel{display:none}#speed{margin-left:auto}.readout{flex-wrap:wrap;gap:3px}.transport{gap:5px}.transport button{padding:6px 9px}}
+@media(max-width:690px){main{padding:16px 13px 23px}header{padding-bottom:13px}header .ref{display:none}.workbench{grid-template-columns:1fr;gap:20px;margin-top:13px}.stage{height:clamp(235px,59vw,390px)}aside{border-left:0;border-top:1px solid var(--line);padding:15px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:13px}aside h2{grid-column:1/-1;margin:0}.fieldset{margin:0;padding-bottom:11px}.bottom{align-self:center}.transport,.track{gap:7px}.speedlabel{display:inline;margin-left:auto}#speed{margin-left:0}.readout{font-size:13px}}
+@media(max-width:460px){aside{grid-template-columns:1fr}.fieldset{padding-bottom:12px}header p{font-size:14px}.speedlabel{display:none}#speed{margin-left:auto}.transport button{font-size:13px;padding:5px 7px;min-height:33px}button#play{min-width:64px}.controls{padding:9px}.transport{gap:5px}#speed{padding:4px;min-height:32px;font-size:13px}.unit{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>The Desboves hexagon</h1><p>Click to place the ball. Drag from a point to aim, or enter the launch coordinates and slope.</p></div><span class="ref">Figure 3 · <i>F</i>₄ billiard</span></header>
+<div class="workbench">
+<figure><div class="figure-head"><h2>Billiard table</h2><label class="label-option"><input id="labels" type="checkbox" checked> Vertex labels</label></div>
+<div class="stage"><canvas id="table" aria-label="Planar hexagon with the selected billiard trajectory. Use the coordinate fields for keyboard input."></canvas></div>
+<div class="controls"><div class="transport">
+<button type="button" id="play">▶ Play</button><button type="button" id="restart">Restart</button><button type="button" id="next">Next bounce</button><button type="button" id="full">Show full path</button>
+<label for="speed" class="speedlabel">Speed</label><select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
+<div class="track"><input type="range" id="scrub" value="0" min="0" max="1" step="any" aria-label="Distance travelled"><output id="distance" for="scrub"></output></div></div>
+<figcaption class="readout"><span id="status" role="status"></span><span id="counts" class="counts"></span></figcaption></figure>
+<aside aria-labelledby="launch"><h2 id="launch">Launch conditions</h2>
+<div class="fieldset"><h3>Starting point</h3><div class="pair"><div class="field"><label for="px"><i>x</i></label><input id="px" type="text" autocomplete="off" spellcheck="false"></div><div class="field"><label for="py"><i>y</i></label><input id="py" type="text" autocomplete="off" spellcheck="false"></div></div>
+<p class="hint">The base runs from (−2, 0) to (0, 0).</p><p id="pointError" class="err" role="status"></p></div>
+<div class="fieldset"><div class="head-row"><h3>Direction</h3><button type="button" id="reverse">Reverse</button></div>
+<div class="pair"><div class="field"><label for="slope">Slope <i>dy/dx</i></label><input id="slope" type="text" autocomplete="off" spellcheck="false"></div><div class="field"><label for="angle">Angle (°)</label><input id="angle" type="text" autocomplete="off" spellcheck="false"></div></div>
+<p class="hint">Use a fraction, √3, or ∞ for a vertical ray.</p><p id="dirError" class="err" role="status"></p></div>
+<div class="fieldset"><h3>Trace limit</h3><div class="pair"><div class="field"><label for="mode">Stop after</label><select id="mode"><option value="bounces">Reflections</option><option value="length">Distance</option></select></div><div class="field"><label id="budgetLabel" for="budget">Reflections</label><input id="budget" type="number" value="200" step="1" min="1" max="5000"></div></div><p id="lengthHint" class="hint">A corner ends the trajectory.</p><p id="budgetError" class="err" role="status"></p></div>
+<div class="bottom"><button type="button" id="preset">Load Figure 3 orbit</button><p class="example">The marked orbit returns to its starting point and direction after 200 reflections.</p></div>
+</aside></div><noscript>Enable JavaScript to run the simulator.</noscript></main>
+<script>globalThis.HexTable = (() => {
+  "use strict";
+  const r = Math.sqrt(3);
+  const vertices = [[0,0],[-.5,r/2],[1,r],[-r,1],[-(1+r)/2,(3-r)/2],[-2,0]];
+  const sides = vertices.map((a,i) => {
+    const b=vertices[(i+1)%6], dx=b[0]-a[0], dy=b[1]-a[1], length=Math.hypot(dx,dy);
+    return {a,b,dx,dy,length,ux:dx/length,uy:dy/length};
+  });
+  const cross=(ax,ay,bx,by)=>ax*by-ay*bx;
+  const tolerance=8e-12, parallel=32*Number.EPSILON;
+  function boundary(p) {
+    for(let i=0;i<6;i++){
+      const e=sides[i], x=p[0]-e.a[0],y=p[1]-e.a[1],along=x*e.ux+y*e.uy;
+      if(Math.abs(cross(e.ux,e.uy,x,y))<=tolerance && along>=-tolerance && along<=e.length+tolerance)
+        return {wall:i,along:Math.max(0,Math.min(e.length,along))};
+    }
+    return null;
+  }
+  function contains(p) {
+    if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite))return false;
+    if(boundary(p))return true;
+    let inside=false;
+    for(const {a,b} of sides){
+      if((a[1]>p[1])!==(b[1]>p[1]) && p[0]<a[0]+(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1]))inside=!inside;
+    }
+    return inside;
+  }
+  function vertexAt(p) {
+    return vertices.findIndex(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<=tolerance);
+  }
+  function reflect(v,e) {
+    const normal=cross(e.ux,e.uy,v[0],v[1]);
+    const x=v[0]+2*normal*e.uy,y=v[1]-2*normal*e.ux;
+    const mag=Math.hypot(x,y);
+    return [x/mag,y/mag];
+  }
+  function nextHit(p,v,previous) {
+    let best=null;
+    function candidate(wall,t,along){
+      if(t<=0 || (best && t>=best.t))return;
+      best={wall,t,along};
+    }
+    for(let i=0;i<6;i++){
+      if(i===previous)continue;
+      const e=sides[i], x=e.a[0]-p[0],y=e.a[1]-p[1];
+      const den=cross(v[0],v[1],e.ux,e.uy);
+      if(Math.abs(den)<=parallel){
+        // A straight ray can first meet a reflex corner tangentially.
+        if(Math.abs(cross(v[0],v[1],x,y))<=tolerance){
+          candidate(i,x*v[0]+y*v[1],0);
+          candidate(i,(e.b[0]-p[0])*v[0]+(e.b[1]-p[1])*v[1],e.length);
+        }
+        continue;
+      }
+      const along=cross(x,y,v[0],v[1])/den;
+      if(along< -tolerance || along>e.length+tolerance)continue;
+      candidate(i,cross(x,y,e.ux,e.uy)/den,Math.max(0,Math.min(e.length,along)));
+    }
+    return best;
+  }
+  function trace(start,angleRad,maxLength=Infinity,maxBounces=Infinity) {
+    const segments=[];
+    let length=0,count=0;
+    const done=reason=>({segments,length,reason});
+    if(!contains(start)||!Number.isFinite(angleRad)||!(maxLength>0)||
+       !(maxBounces>0)||(maxBounces!==Infinity&&!Number.isSafeInteger(maxBounces)))return done("invalid");
+    let p=[...start],v=[Math.cos(angleRad),Math.sin(angleRad)],previous=-1;
+    if(vertexAt(p)!==-1)return done("corner");
+    const launch=boundary(p);
+    if(launch){
+      previous=launch.wall;
+      const e=sides[previous];
+      p=[e.a[0]+launch.along*e.ux,e.a[1]+launch.along*e.uy];
+      const inward=cross(e.ux,e.uy,v[0],v[1]);
+      if(Math.abs(inward)<=parallel)return done("tangent");
+      // Boundary initial conditions use the inward representative of the velocity.
+      // The initial instant is excluded from the reflection count.
+      if(inward<0)v=reflect(v,e);
+    }
+    for(let k=0;k<30000;k++){
+      const hit=nextHit(p,v,previous);
+      if(!hit)return done("limit");
+      const remaining=maxLength-length;
+      const slop=64*Number.EPSILON*Math.max(1,length,Math.min(maxLength,length+hit.t));
+      if(remaining<hit.t-slop){
+        const end=[p[0]+v[0]*remaining,p[1]+v[1]*remaining];
+        segments.push({p0:p,p1:end,s0:length,s1:maxLength,event:"end",wall:null});
+        length=maxLength;return done("length");
+      }
+      const e=sides[hit.wall];
+      let end=[e.a[0]+hit.along*e.ux,e.a[1]+hit.along*e.uy];
+      const vertex=vertexAt(end);
+      if(vertex!==-1)end=[...vertices[vertex]];
+      const s1=Math.min(maxLength,length+hit.t);
+      segments.push({p0:p,p1:end,s0:length,s1,event:vertex!==-1?"vertex":"wall",
+                     wall:vertex!==-1?null:hit.wall,...(vertex!==-1?{vertex}:{})});
+      length=s1;
+      if(vertex!==-1)return done("corner");
+      count++;
+      if(count>=maxBounces)return done("bounces");
+      if(length>=maxLength)return done("length");
+      previous=hit.wall;p=end;v=reflect(v,e);
+    }
+    return done("limit");
+  }
+  return {vertices,contains,trace};
+})();
+</script>
+<script>globalThis.HexView = (() => {
+  "use strict";
+
+  const ink = "#233e4a";
+  const blue = "#225baa";
+  const paper = "#fbfaf6";
+  const labelOffsets = [[12,8],[15,0],[11,-9],[-14,-8],[-17,0],[-13,8]];
+  const subscripts = "₀₁₂₃₄₅";
+  const radius = Math.PI*2;
+  let historyCache = null;
+
+  function layout(w,h,vertices) {
+    const xs=vertices.map(p=>p[0]), ys=vertices.map(p=>p[1]);
+    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    const small=Math.min(w,h)<330;
+    const side=small?31:43, top=small?24:30, bottom=small?33:44;
+    const scale=Math.max(.01,Math.min((w-2*side)/(x1-x0),(h-top-bottom)/(y1-y0)));
+    const cx=w/2-(x0+x1)*scale/2;
+    const cy=(h+top-bottom)/2+(y0+y1)*scale/2;
+    return {scale,cx,cy,small};
+  }
+  const toPixel=(p,f)=>[f.cx+p[0]*f.scale,f.cy-p[1]*f.scale];
+  function project(p,w,h,vertices) {return toPixel(p,layout(w,h,vertices));}
+  function pick(x,y,w,h,vertices){
+    const f=layout(w,h,vertices);
+    return [(x-f.cx)/f.scale,(f.cy-y)/f.scale];
+  }
+  function line(ctx,a,b,color,width){
+    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);
+    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+  }
+  function dot(ctx,p,r,fill,stroke,width=1){
+    ctx.beginPath();ctx.arc(p[0],p[1],r,0,radius);
+    if(fill){ctx.fillStyle=fill;ctx.fill();}
+    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();}
+  }
+  function coordinates(ctx,w,h,f) {
+    const outerX=13, outerY=11;
+    const step=f.scale>74?.5:1;
+    const xMin=Math.ceil((outerX-f.cx)/(step*f.scale)), xMax=Math.floor((w-outerX-f.cx)/(step*f.scale));
+    const yMin=Math.ceil((f.cy-h+outerY)/(step*f.scale)), yMax=Math.floor((f.cy-outerY)/(step*f.scale));
+    ctx.fillStyle="#d8ddda";
+    for(let i=xMin;i<=xMax;i++){
+      for(let j=yMin;j<=yMax;j++){
+        const [x,y]=toPixel([i*step,j*step],f);
+        ctx.fillRect(x-.7,y-.7,1.4,1.4);
+      }
+    }
+    // Put the axis scale in the margin so it never obscures the boundary.
+    const bar=f.small?.5:1;
+    const [sx,sy]=[18,h-13],end=sx+bar*f.scale;
+    line(ctx,[sx,sy],[end,sy],"#87999e",1);
+    line(ctx,[sx,sy-3],[sx,sy+3],"#87999e",1);
+    line(ctx,[end,sy-3],[end,sy+3],"#87999e",1);
+    ctx.font=(f.small?"10":"11")+"px system-ui, sans-serif";
+    ctx.textAlign="center";ctx.textBaseline="bottom";ctx.fillStyle="#60757b";
+    ctx.fillText(bar===1?"1 unit":"½ unit",(sx+end)/2,sy-2);
+  }
+  function makeTablePath(ctx,poly){
+    ctx.beginPath();ctx.moveTo(...poly[0]);
+    for(let i=1;i<poly.length;i++)ctx.lineTo(...poly[i]);
+    ctx.closePath();
+  }
+  function label(ctx,p,dx,dy,txt,small) {
+    ctx.font="italic "+(small?13:16)+"px Georgia, serif";
+    ctx.textAlign=dx<0?"right":"left";ctx.textBaseline="middle";
+    const x=p[0]+dx*(small?.72:1), y=p[1]+dy*(small?.85:1);
+    ctx.lineWidth=3.5;ctx.strokeStyle=paper;ctx.strokeText(txt,x,y);
+    ctx.fillStyle=ink;ctx.fillText(txt,x,y);
+  }
+  function firstAfter(segments,s){
+    let lo=0,hi=segments.length;
+    while(lo<hi){
+      const mid=(lo+hi)>>>1;
+      if(segments[mid].s1<=s)lo=mid+1;else hi=mid;
+    }
+    return lo;
+  }
+  function towards(z,s){
+    const t=Math.max(0,Math.min(1,(s-z.s0)/(z.s1-z.s0||1)));
+    return [z.p0[0]+t*(z.p1[0]-z.p0[0]),z.p0[1]+t*(z.p1[1]-z.p0[1])];
+  }
+  function cacheFor(segments,f){
+    if(!historyCache || historyCache.segments!==segments ||
+       historyCache.cx!==f.cx || historyCache.cy!==f.cy || historyCache.scale!==f.scale) {
+      historyCache={segments,cx:f.cx,cy:f.cy,scale:f.scale,
+        ends:segments.map(z=>toPixel(z.p1,f)),chunks:[]};
+    }
+    return historyCache;
+  }
+  function paintTrail(ctx,segs,completed,ball,startPx,f){
+    if(!segs.length)return;
+    const c=cacheFor(segs,f),size=128;
+    ctx.lineWidth=completed<24?2:completed<85?1.4:completed<350?(f.small?.7:.88):.67;
+    ctx.strokeStyle=completed<24?blue:completed<85?"#2c63ae":"#356abe";
+    let j=0;
+    if(typeof Path2D==="function"){
+      for(;j+size<=completed;j+=size){
+        const chunk=j/size;
+        if(!c.chunks[chunk]){
+          const p=new Path2D();p.moveTo(...(j===0?startPx:c.ends[j-1]));
+          for(let k=j;k<j+size;k++)p.lineTo(...c.ends[k]);
+          c.chunks[chunk]=p;
+        }
+        ctx.stroke(c.chunks[chunk]);
+      }
+    }
+    ctx.beginPath();ctx.moveTo(...(j===0?startPx:c.ends[j-1]));
+    for(;j<completed;j++)ctx.lineTo(...c.ends[j]);
+    ctx.lineTo(...ball);ctx.stroke();
+  }
+  function aim(ctx,origin,direction,available){
+    const n=Math.hypot(...direction);if(!n||available<2.2)return;
+    const d=[direction[0]/n,direction[1]/n],len=Math.min(available,39);
+    const tip=[origin[0]+len*d[0],origin[1]+len*d[1]];
+    line(ctx,origin,tip,blue,1.9);
+    const size=Math.min(8,len*.40), wing=.46*size;
+    const x=tip[0]-d[0]*size,y=tip[1]-d[1]*size;
+    ctx.beginPath();ctx.moveTo(...tip);ctx.lineTo(x+d[1]*wing,y-d[0]*wing);
+    ctx.lineTo(x-d[1]*wing,y+d[0]*wing);ctx.closePath();ctx.fillStyle=blue;ctx.fill();
+  }
+  function draw(ctx,w,h,options) {
+    if(w<=0||h<=0)return;
+    const {vertices,start,segments=[],angle=0,showLabels=true,activeWall=null}=options;
+    const s=Math.max(0,Math.min(Number(options.distance)||0,segments.length?segments[segments.length-1].s1:0));
+    const f=layout(w,h,vertices),poly=vertices.map(p=>toPixel(p,f));
+    const completed=firstAfter(segments,s);
+    const current=segments[completed];
+    const pos=current?towards(current,s):segments.length?segments[segments.length-1].p1:start;
+    const ball=toPixel(pos,f),origin=toPixel(start,f);
+    ctx.save();
+    try {
+      ctx.setLineDash([]);ctx.fillStyle=paper;ctx.fillRect(0,0,w,h);
+      coordinates(ctx,w,h,f);
+      makeTablePath(ctx,poly);ctx.fillStyle="#f6f9fc";ctx.fill();
+      ctx.lineJoin="round";ctx.lineCap="round";
+      ctx.save();ctx.clip();
+      if(s>0)paintTrail(ctx,segments,completed,ball,origin,f);
+      ctx.restore();
+      makeTablePath(ctx,poly);ctx.strokeStyle=ink;ctx.lineWidth=f.small?1.75:2.15;ctx.stroke();
+      if(Number.isInteger(activeWall)&&activeWall>=0&&activeWall<poly.length){
+        line(ctx,poly[activeWall],poly[(activeWall+1)%poly.length],"#157b80",3.3);
+      }
+      if(showLabels)poly.forEach((p,i)=>label(ctx,p,...labelOffsets[i],"P"+subscripts[i],f.small));
+      if(s===0 && segments.length) {
+        const p1=toPixel(segments[0].p1,f), dx=p1[0]-origin[0],dy=p1[1]-origin[1];
+        aim(ctx,origin,Math.hypot(dx,dy)>1e-8?[dx,dy]:[Math.cos(angle),-Math.sin(angle)],Math.hypot(dx,dy));
+      }
+      if(s>0)dot(ctx,origin,4.0,"#fff","#264d72",1.7);
+      if(Number.isInteger(activeWall))dot(ctx,ball,9.2,null,"#16828a",1.6);
+      dot(ctx,ball,f.small?4.8:5.7,blue,"#fff",1.8);
+    } finally {ctx.restore();}
+  }
+  return {draw,pick,project};
+})();
+</script>
+<script>(() => {
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const table=$("table"), geometry=HexTable, TAU=2*Math.PI;
+  const presetSlope=(4+Math.sqrt(3))/5;
+  const normalize=a=>(a%TAU+TAU)%TAU;
+  const short=n=>String(Number(n.toPrecision(11)));
+  const same=(a,b)=>Math.abs(a-b)<40*Number.EPSILON*Math.max(1,Math.abs(a),Math.abs(b));
+  const numText=(node,value)=>{if(node.textContent!==value)node.textContent=value;};
+  const sub="₀₁₂₃₄₅", vertex=i=>"P"+sub[i];
+  let start=[-5/3,0],angle=Math.atan(presetSlope),sense=1;
+  let result, hits=[], distance=0, playing=false, raf=0, lastTime=null, hold=0, drag=null;
+  let isDraft=true, message="", directionOK=true,pointOK=true,budgetOK=true;
+  const limits={bounces:200,length:20};
+  // Read arithmetic without executing user-supplied JavaScript.
+  function numberExpression(raw) {
+    const s=raw.trim().replace(/\s/g,"").replace(/−/g,"-").replace(/×/g,"*").replace(/÷/g,"/");
+    if(!s||s.length>120)return NaN;
+    let i=0;
+    function atom(){
+      if(s[i]==="+"){i++;return atom();}
+      if(s[i]==="-"){i++;return -atom();}
+      if(s.startsWith("sqrt",i)){i+=4;return Math.sqrt(atom());}
+      if(s[i]==="√"){i++;return Math.sqrt(atom());}
+      if(s[i]==="("){i++;const value=sum();if(s[i++]!==")")throw Error();return value;}
+      const m=s.slice(i).match(/^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?/i);
+      if(!m)throw Error();i+=m[0].length;return Number(m[0]);
+    }
+    function product(){let v=atom();while(s[i]==="*"||s[i]==="/"){const op=s[i++],rhs=atom();v=op==="*"?v*rhs:v/rhs;}return v;}
+    function sum(){let v=product();while(s[i]==="+"||s[i]==="-"){const op=s[i++],rhs=product();v=op==="+"?v+rhs:v-rhs;}return v;}
+    try{const v=sum();return i===s.length&&Number.isFinite(v)?v:NaN;}catch{return NaN;}
+  }
+  function queue(){if(!raf)raf=requestAnimationFrame(frame);}
+  function pause(){playing=false;lastTime=null;hold=0;}
+  function valid(){return pointOK&&directionOK&&budgetOK;}
+  function announceError(node,fields,text){
+    numText($(node),text);
+    for(const f of fields)$(f).setAttribute("aria-invalid",String(!!text));
+  }
+  function compute(preview=false){
+    pause();distance=0;message="";
+    if(!valid()){queue();return;}
+    const mode=$("mode").value,limit=limits[mode];
+    const b=mode==="bounces"?limit:Infinity,l=mode==="length"?limit:Infinity;
+    result=geometry.trace(start,angle,l,preview?Math.min(4,b):b);
+    hits=result.segments.filter(z=>z.event==="wall");
+    $("scrub").max=result.length||1;
+    queue();
+  }
+  function setBudgetLabels(){
+    const b=$("mode").value==="bounces";
+    $("budgetLabel").textContent=b?"Reflections":"Distance";
+    $("budget").min=b?"1":"0.000001";$("budget").max=b?"5000":"5000";$("budget").step=b?"1":"any";
+    $("lengthHint").textContent=b?"A corner ends the trajectory.":"In units of side P₀P₁. A corner ends the trajectory.";
+  }
+  function setInputs(a,preserve){
+    angle=normalize(a);
+    const c=Math.cos(angle),s=Math.sin(angle);
+    if(Math.abs(c)>2e-14)sense=Math.sign(c);
+    if(preserve!=="slope")$("slope").value=Math.abs(c)<2e-14?(s>0?"∞":"−∞"):short(Math.abs(s)<2e-14?0:s/c);
+    if(preserve!=="angle")$("angle").value=short(angle*180/Math.PI);
+    directionOK=true;announceError("dirError",["slope","angle"],"");
+  }
+  function updatePointFields(){
+    $("px").value=short(start[0]);$("py").value=short(start[1]);pointOK=true;
+    announceError("pointError",["px","py"],"");
+  }
+  function loadDraft(){
+    drag=null;pointOK=budgetOK=directionOK=true;isDraft=true;
+    start=[-5/3,0];$("px").value="−5/3";$("py").value="0";
+    setInputs(Math.atan(presetSlope));$("slope").value="(4+√3)/5";
+    $("mode").value="bounces";limits.bounces=200;$("budget").value="200";setBudgetLabels();
+    announceError("pointError",["px","py"],"");announceError("budgetError",["budget"],"");
+    compute();distance=result.length;queue();
+  }
+  function upperCount(s){
+    let lo=0,hi=hits.length;
+    while(lo<hi){const m=(lo+hi)>>>1;if(hits[m].s1<=s||same(hits[m].s1,s))lo=m+1;else hi=m;}
+    return lo;
+  }
+  function seek(s){
+    pause();message="";distance=Math.max(0,Math.min(result.length,s));queue();
+  }
+  function play(){
+    if(!valid()||!result.length)return;
+    if(playing)pause();else{if(same(distance,result.length))distance=0;playing=true;lastTime=null;hold=0;message="";}
+    queue();
+  }
+  function advance(t){
+    if(!playing)return;
+    const dt=lastTime===null?0:Math.min(.085,(t-lastTime)/1000);
+    lastTime=t;
+    if(hold>0){hold=Math.max(0,hold-dt);return;}
+    const speed=Number($("speed").value),target=Math.min(result.length,distance+dt*2.15*speed);
+    const bounce=hits[upperCount(distance)];
+    if(bounce&&bounce.s1<=target){distance=bounce.s1;hold=.12/speed;}
+    else distance=target;
+    if(same(distance,result.length)){distance=result.length;pause();}
+  }
+  function termination(){
+    const last=result.segments.at(-1);
+    if(result.reason==="corner"){
+      const index=last?.vertex??geometry.vertices.findIndex(p=>Math.hypot(start[0]-p[0],start[1]-p[1])<1e-10);
+      return "Stopped at corner"+(index>=0?" "+vertex(index):"")+".";
+    }
+    if(result.reason==="tangent")return "The launch is tangent to the wall. Choose an inward direction.";
+    if(result.reason==="invalid"||result.reason==="limit")return "The numerical trace stopped.";
+    if(isDraft)return "Figure 3 orbit · returned to its starting point and direction.";
+    return result.reason==="bounces"?"Reached the selected reflection count.":"Reached the selected distance.";
+  }
+  function distanceText(s){
+    return s>=.01||s===0?s.toFixed(2):Number(s.toPrecision(3)).toString();
+  }
+  function frame(t){
+    raf=0;advance(t);
+    const count=upperCount(distance),last=hits[count-1],atWall=last&&same(distance,last.s1)?last.wall:null;
+    const end=same(distance,result.length),ok=valid()&&result.length>0;
+    const box=table.getBoundingClientRect(),dpr=Math.min(3,window.devicePixelRatio||1);
+    if(box.width>0&&box.height>0){
+      const w=Math.max(1,Math.round(box.width*dpr)),h=Math.max(1,Math.round(box.height*dpr));
+      if(w!==table.width||h!==table.height){table.width=w;table.height=h;}
+      const ctx=table.getContext("2d");ctx.setTransform(w/box.width,0,0,h/box.height,0,0);
+      HexView.draw(ctx,box.width,box.height,{vertices:geometry.vertices,start,angle,segments:valid()?result.segments:[],distance,
+        showLabels:$("labels").checked,activeWall:valid()?atWall:null});
+    }
+    let note=message;
+    if(!note){
+      if(!valid())note="Check the highlighted launch condition.";
+      else if(end)note=termination();
+      else if(atWall!==null)note="Reflection at side "+vertex(atWall)+"–"+vertex((atWall+1)%6)+".";
+      else if(playing)note="Tracing the trajectory.";
+      else if(distance>0)note="Paused.";
+      else note="Ready to launch.";
+    }
+    numText($("status"),note);
+    $("status").classList.toggle("warn",!valid()||!!message||(end&&["corner","tangent","limit"].includes(result.reason)));
+    numText($("counts"),valid()?count+" / "+hits.length+" reflections":"");
+    numText($("distance"),valid()?distanceText(distance)+" / "+distanceText(result.length):"—");
+    $("scrub").value=distance;$("scrub").disabled=!ok;
+    $("scrub").setAttribute("aria-valuetext",distanceText(distance)+" units travelled");
+    $("next").disabled=!ok||count>=hits.length;$("full").disabled=!ok;
+    $("restart").disabled=!ok||(!playing&&distance===0);$("play").disabled=!ok;
+    numText($("play"),playing?"Ⅱ Pause":end&&result.length?"▶ Replay":"▶ Play");
+    if(playing)queue();
+  }
+  function readPoint(){
+    const p=[$("px").value,$("py").value].map(numberExpression);
+    pointOK=p.every(Number.isFinite)&&geometry.contains(p);
+    announceError("pointError",["px","py"],pointOK?"":"Enter a point inside the hexagon or on one of its sides.");
+    if(pointOK)start=p;isDraft=false;compute();
+  }
+  ["px","py"].forEach(id=>$(id).addEventListener("input",readPoint));
+  function readDirection(id){
+    const raw=$(id).value.trim().replace(/−/g,"-");
+    const inf=id==="slope"&&/^(?:[+-]?(?:∞|inf(?:inity)?)|vertical)$/i.test(raw);
+    const n=numberExpression(raw);
+    directionOK=inf||Number.isFinite(n);isDraft=false;
+    if(directionOK){
+      if(id==="angle")setInputs((n%360)*Math.PI/180,id);
+      else setInputs(inf?(raw.startsWith("-")?-Math.PI/2:Math.PI/2):Math.atan2(sense*n,sense),id);
+    } else announceError("dirError",[id],id==="angle"?"Enter an angle in degrees.":"Enter a slope such as 1/2, (4+√3)/5, or ∞.");
+    compute();
+  }
+  ["slope","angle"].forEach(id=>$(id).addEventListener("input",()=>readDirection(id)));
+  $("reverse").addEventListener("click",()=>{isDraft=false;setInputs(angle+Math.PI);compute();});
+  $("budget").addEventListener("input",()=>{
+    const mode=$("mode").value,v=$("budget").valueAsNumber;
+    budgetOK=mode==="bounces"?Number.isInteger(v)&&v>=1&&v<=5000:Number.isFinite(v)&&v>=.000001&&v<=5000;
+    announceError("budgetError",["budget"],budgetOK?"":mode==="bounces"?"Enter a whole number from 1 to 5000.":"Enter a distance from 0.000001 to 5000.");
+    if(budgetOK)limits[mode]=v;isDraft=false;compute();
+  });
+  $("mode").addEventListener("change",()=>{
+    budgetOK=true;isDraft=false;setBudgetLabels();
+    $("budget").value=limits[$("mode").value];announceError("budgetError",["budget"],"");compute();
+  });
+  function pointer(p){
+    const b=table.getBoundingClientRect();return HexView.pick(p.clientX-b.left,p.clientY-b.top,b.width,b.height,geometry.vertices);
+  }
+  table.addEventListener("pointerdown",e=>{
+    if(e.button!==0||drag)return;
+    let p=pointer(e);
+    // Snap clicks within a few screen pixels of the perimeter to the real
+    // wall. This makes selecting a boundary launch practical with a mouse.
+    const b=table.getBoundingClientRect();let best=Infinity,nearest=null;
+    for(let i=0;i<6;i++){
+      const a=geometry.vertices[i],z=geometry.vertices[(i+1)%6],dx=z[0]-a[0],dy=z[1]-a[1];
+      const u=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy)));
+      const q=[a[0]+u*dx,a[1]+u*dy],qScreen=HexView.project(q,b.width,b.height,geometry.vertices);
+      const err=Math.hypot(qScreen[0]+b.left-e.clientX,qScreen[1]+b.top-e.clientY);
+      if(err<best){best=err;nearest=q;}
+    }
+    if(best<=2.25)p=nearest;
+    if(!geometry.contains(p)){pause();message="Select a point within the hexagon or on its outline.";queue();return;}
+    e.preventDefault();isDraft=false;start=p;updatePointFields();
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+    table.setPointerCapture(e.pointerId);compute();
+  });
+  function aim(e){
+    if(!drag||drag.id!==e.pointerId)return;
+    if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;
+    const p=pointer(e),dx=p[0]-start[0],dy=p[1]-start[1];
+    if(Math.hypot(dx,dy)<1e-12)return;
+    drag.moved=true;setInputs(Math.atan2(dy,dx));compute(true);
+  }
+  table.addEventListener("pointermove",aim);
+  table.addEventListener("pointerup",e=>{
+    if(!drag||drag.id!==e.pointerId)return;aim(e);const moved=drag.moved;drag=null;
+    if(moved)compute();if(table.hasPointerCapture(e.pointerId))table.releasePointerCapture(e.pointerId);
+  });
+  function cancel(){if(drag){drag=null;compute();}}
+  table.addEventListener("pointercancel",cancel);table.addEventListener("lostpointercapture",cancel);
+  $("play").addEventListener("click",play);$("restart").addEventListener("click",()=>seek(0));
+  $("full").addEventListener("click",()=>seek(result.length));
+  $("next").addEventListener("click",()=>{const z=hits[upperCount(distance)];if(z)seek(z.s1);});
+  $("scrub").addEventListener("input",()=>seek(Number($("scrub").value)));
+  $("labels").addEventListener("change",queue);$("preset").addEventListener("click",loadDraft);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing){pause();queue();}});
+  document.addEventListener("keydown",e=>{if(e.code==="Space"&&e.target===document.body){e.preventDefault();play();}});
+  new ResizeObserver(queue).observe(table);
+  loadDraft();
+})();
+</script>
+</body>
+</html>
