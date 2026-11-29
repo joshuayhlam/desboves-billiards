@@ -22,6 +22,7 @@ button{cursor:pointer;background:var(--panel);border:1px solid #adbdbb;border-ra
 button:hover:enabled,select:hover{border-color:#587b81;background:#f0f5f4}button:disabled{opacity:.43;cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid #699dad;outline-offset:2px}
 button#play{color:white;background:var(--dark);border-color:var(--dark);min-width:89px}button#play:hover:enabled{background:#264f67}
+#randomPeriodic{background:#f4f8ff;border-color:#91aed0;color:#224972}#randomPeriodic:hover:enabled{background:#e8f1ff}
 .controls{background:var(--tint);border:1px solid var(--line);border-top:0;padding:12px 15px 10px}
 .transport{gap:7px;flex-wrap:wrap}.speedlabel{margin-left:auto;font-size:13px;color:var(--muted)}
 select,input[type=text],input[type=number]{background:var(--panel);border:1px solid #b6c3c1;border-radius:4px;min-height:36px;padding:6px 9px;font-size:15px;min-width:0}
@@ -52,7 +53,7 @@ input[aria-invalid=true]{border-color:#a7472d;background:#fff6f1}
 <figure><div class="figure-head"><h2>Billiard table</h2><label class="label-option"><input id="labels" type="checkbox"> Vertex labels</label></div>
 <div class="stage"><canvas id="table" aria-label="Planar annulus with the selected billiard trajectory. Use the coordinate fields for keyboard input."></canvas></div>
 <div class="controls"><div class="transport">
-<button type="button" id="play">▶ Play</button><button type="button" id="restart">Restart</button><button type="button" id="next">Next bounce</button><button type="button" id="full">Show full path</button>
+<button type="button" id="play">▶ Play</button><button type="button" id="restart">Restart</button><button type="button" id="next">Next bounce</button><button type="button" id="full">Show full path</button><button type="button" id="randomPeriodic" title="Choose from 1,000 verified closed orbits">Random periodic trajectory</button>
 <label for="speed" class="speedlabel">Speed</label><select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
 <div class="track"><input type="range" id="scrub" value="0" min="0" max="1" step="any" aria-label="Distance travelled"><output id="distance" for="scrub"></output></div></div>
 <figcaption class="readout"><span id="status" role="status"></span><span id="counts" class="counts"></span></figcaption></figure>
@@ -361,6 +362,10 @@ input[aria-invalid=true]{border-color:#a7472d;background:#fff6f1}
   "use strict";
   const $=id=>document.getElementById(id);
   const table=$("table"), geometry=AnnulusTable, TAU=2*Math.PI;
+  // [denominator, rational numerator, radical coefficient, [launch fraction numerator, first return] pairs]
+  const periodicCatalog=[[1,-6,4,[[16,152],[810,144],[214,100],[611,144],[809,144],[213,100],[610,144],[808,144],[212,100],[609,144],[807,144],[211,100],[608,144],[806,144],[210,100],[607,144],[805,144],[209,100],[606,144],[804,144],[208,100],[605,144],[803,144],[207,100],[604,144],[802,144],[206,100],[603,144],[801,144],[205,100]]],[1,-3,2,[[16,72],[413,112],[810,44],[214,72],[611,176],[1008,44],[412,112],[809,44],[213,72],[610,176],[1007,44],[411,112],[808,44],[212,72],[609,176],[1006,44],[410,112],[807,44],[211,72],[608,176],[1005,44],[409,112],[806,44],[210,72],[607,176],[1004,44],[408,112],[805,44],[209,72],[606,176]]],[1,4,-3,[[16,128],[413,384],[810,92],[214,148],[412,384],[809,92],[213,148],[411,384],[808,92],[212,148],[410,384],[807,92],[211,148],[409,384],[806,92],[210,148],[408,384],[805,92],[209,148],[407,384],[804,92],[208,148],[406,384],[803,92],[207,148],[405,384],[802,148],[206,148],[404,384],[801,148]]],[1,7,-5,[[16,248],[413,248],[810,224],[214,156],[611,156],[1008,248],[412,248],[809,224],[213,156],[610,156],[1007,248],[411,248],[808,224],[212,220],[609,156],[1006,248],[410,248],[807,224],[211,220],[608,156],[1005,248],[409,248],[806,224],[210,220],[607,156],[1004,248],[408,248],[805,224],[209,220],[606,156]]],[2,-9,6,[[16,276],[810,276],[611,192],[1008,300],[809,276],[610,192],[1007,300],[808,276],[1006,300],[807,276],[1005,300],[806,276],[1004,300],[805,276],[1003,300],[804,276],[1002,300],[803,276],[1001,300],[802,276],[1000,300],[801,276],[999,300],[800,276],[998,300],[799,276],[997,300],[401,276],[798,276],[996,300]]],[2,-3,2,[[1008,288],[1007,288],[1006,288],[1005,288],[1004,288],[1003,288],[1002,288],[1001,288],[1000,288],[205,368],[999,288],[204,368],[998,288],[203,368],[997,288],[202,368],[996,288],[201,368],[995,288],[200,368],[994,288],[199,368],[993,288],[198,368],[992,288],[197,368],[991,288],[196,368],[990,288],[195,368]]],[2,-2,1,[[16,36],[413,112],[810,72],[214,112],[611,72],[1008,48],[412,112],[809,72],[213,112],[610,72],[1007,48],[411,112],[808,72],[212,112],[609,72],[1006,48],[410,112],[807,72],[211,112],[608,72],[1005,48],[409,112],[806,72],[210,112],[607,72],[1004,48],[408,112],[805,72],[209,112],[606,72]]],[2,1,-1,[[16,122],[413,448],[810,304],[214,448],[611,448],[1008,122],[412,448],[809,304],[213,448],[610,448],[1007,122],[411,448],[808,304],[212,448],[609,448],[1006,122],[410,448],[807,304],[211,448],[608,448],[1005,122],[409,448],[806,304],[210,448],[607,448],[1004,122],[408,448],[805,304],[209,448],[606,448]]],[2,4,-3,[[16,204],[413,272],[810,204],[214,272],[611,376],[412,272],[809,204],[213,272],[610,376],[411,272],[212,272],[609,376],[410,272],[211,272],[608,376],[409,272],[210,272],[607,376],[408,272],[209,272],[606,376],[407,272],[208,272],[605,376],[406,272],[207,272],[604,376],[405,272],[206,272],[603,376]]],[2,5,-4,[[16,290],[810,290],[1008,102],[809,290],[1007,102],[808,290],[1006,102],[807,290],[1005,102],[806,290],[1004,102],[805,290],[1003,138],[804,290],[1002,138],[803,290],[1001,138],[802,290],[1000,138],[801,290],[999,138],[800,290],[998,138],[799,290],[997,138],[798,290],[996,138],[797,290],[995,138],[796,290]]],[3,-8,5,[[214,208],[611,434],[1008,208],[213,208],[610,434],[1007,208],[212,208],[609,434],[1006,208],[211,208],[608,434],[1005,208],[210,208],[607,434],[1004,208],[606,434],[1003,208],[1002,208],[1001,208],[1000,208],[404,434],[999,208],[403,434],[998,208],[402,434],[997,208],[401,434],[996,208],[400,434],[995,208]]],[3,-6,4,[[16,428],[413,428],[214,428],[412,428],[213,428],[411,428],[212,428],[410,428],[211,428],[409,428],[210,428],[408,428],[209,428],[407,428],[208,428],[406,428],[207,428],[405,428],[206,428],[404,428],[205,428],[403,428],[204,428],[402,428],[203,428],[997,428],[401,428],[996,428],[400,428],[995,428]]],[3,-5,3,[[16,130],[413,216],[810,130],[214,124],[611,124],[1008,168],[412,216],[809,130],[213,124],[610,124],[1007,168],[411,216],[808,130],[212,124],[609,124],[1006,168],[410,216],[807,130],[211,124],[608,124],[1005,168],[409,216],[806,130],[210,124],[607,124],[1004,168],[408,216],[805,130],[209,124],[606,124]]],[3,-3,2,[[16,314],[214,314],[213,314],[212,314],[211,314],[210,314],[209,314],[208,314],[207,314],[206,314],[205,314],[204,314],[203,314],[202,314],[201,314],[200,314],[199,314],[198,314],[197,314],[196,314],[394,134],[195,314],[393,134],[194,314],[392,134],[193,314],[391,134],[192,314],[390,134],[191,314]]],[3,-2,1,[[16,174],[413,172],[214,124],[412,172],[213,124],[411,172],[212,124],[410,172],[211,124],[409,172],[210,124],[408,172],[209,124],[407,480],[208,124],[406,480],[207,124],[405,480],[206,124],[404,480],[205,124],[403,480],[204,124],[402,480],[203,124],[401,480],[202,124],[400,480],[201,124],[399,480]]],[3,-1,0,[[16,96],[413,192],[810,96],[214,128],[611,50],[1008,176],[412,192],[809,96],[213,128],[610,50],[1007,176],[411,192],[808,96],[212,128],[609,50],[1006,176],[410,192],[807,96],[211,128],[608,50],[1005,176],[409,192],[806,96],[210,128],[607,50],[1004,176],[408,192],[805,96],[209,128],[606,50]]],[3,1,-1,[[16,128],[413,128],[810,232],[214,232],[611,168],[412,128],[809,232],[213,232],[610,168],[1007,128],[411,128],[808,232],[212,84],[609,168],[1006,128],[410,128],[807,232],[211,84],[608,168],[1005,128],[409,128],[806,232],[210,84],[607,168],[1004,128],[408,128],[805,232],[209,84],[606,168],[1003,128]]],[3,2,-2,[[413,436],[810,436],[412,436],[809,436],[411,436],[808,436],[410,436],[807,436],[409,436],[806,436],[408,436],[805,436],[1003,436],[407,436],[1002,436],[406,436],[1001,436],[405,436],[1000,436],[404,436],[999,436],[403,436],[998,436],[402,436],[997,436],[401,436],[599,214],[996,436],[400,436],[598,214]]],[3,4,-3,[[611,428],[610,428],[609,428],[608,428],[607,428],[606,428],[605,428],[604,428],[603,428],[602,428],[601,428],[600,428],[599,428],[598,428],[597,428],[596,428],[595,428],[594,428],[593,428],[592,428],[966,428],[965,428],[964,428],[963,428],[962,428],[961,428],[960,428],[959,428],[958,428],[957,428]]],[3,5,-4,[[810,352],[809,352],[808,352],[807,352],[806,352],[805,352],[804,352],[803,248],[802,248],[801,248],[800,248],[799,248],[798,248],[797,248],[796,248],[795,248],[577,248],[576,248],[575,248],[574,248],[573,248],[572,248],[969,352],[571,248],[968,352],[570,248],[967,352],[569,248],[966,352],[568,352]]],[4,-2,1,[[16,70],[413,192],[810,70],[214,40],[611,288],[1008,288],[412,192],[809,70],[213,40],[610,288],[1007,288],[411,192],[808,70],[212,40],[609,288],[1006,288],[410,192],[807,70],[211,40],[608,288],[1005,288],[409,192],[806,70],[210,40],[607,288],[1004,288],[408,192],[805,70],[209,40],[606,288]]],[4,-1,0,[[16,242],[214,480],[611,320],[213,480],[610,320],[212,480],[609,320],[211,480],[608,320],[210,480],[607,320],[209,480],[606,320],[208,480],[605,320],[207,480],[604,320],[206,480],[603,320],[205,480],[602,320],[204,480],[601,320],[203,480],[600,320],[798,242],[202,480],[599,320],[996,480],[797,242]]],[4,0,-1,[[16,178],[413,296],[810,178],[214,178],[412,296],[809,178],[213,178],[411,296],[808,178],[212,178],[410,296],[807,178],[211,178],[409,296],[806,178],[210,178],[408,296],[805,178],[209,178],[407,296],[804,178],[208,178],[406,296],[803,178],[207,178],[405,296],[802,178],[206,178],[404,296],[801,178]]],[4,6,-5,[[16,142],[413,410],[611,410],[412,410],[610,410],[411,410],[609,410],[410,410],[608,410],[409,410],[607,410],[408,410],[407,410],[406,410],[1001,410],[405,410],[1000,410],[404,410],[999,410],[403,410],[204,198],[998,410],[402,410],[203,198],[997,410],[401,410],[202,198],[996,410],[400,410],[201,198]]],[5,-10,6,[[810,246],[611,346],[809,246],[610,346],[808,246],[609,346],[807,346],[608,346],[806,346],[607,346],[805,346],[606,346],[804,346],[605,346],[803,346],[604,346],[802,346],[603,346],[801,346],[602,346],[800,346],[601,346],[799,346],[600,346],[798,346],[797,346],[995,246],[796,346],[994,246],[993,246]]],[5,-6,3,[[16,310],[413,284],[810,284],[214,212],[611,310],[412,284],[809,284],[213,212],[610,310],[411,284],[808,284],[212,212],[609,310],[410,284],[807,284],[211,212],[608,310],[409,284],[806,284],[210,212],[408,284],[805,284],[209,212],[407,284],[804,284],[208,212],[406,284],[803,284],[207,212],[405,284]]],[5,-5,3,[[16,212],[413,196],[810,212],[214,200],[611,200],[1008,212],[412,196],[809,212],[213,200],[610,200],[1007,212],[411,196],[808,212],[212,200],[609,200],[1006,212],[410,196],[807,212],[211,200],[608,200],[1005,212],[409,196],[806,212],[210,200],[607,200],[1004,212],[408,196],[805,212],[209,200],[606,200]]],[5,-4,2,[[16,306],[413,96],[810,136],[214,306],[611,306],[412,96],[809,136],[213,306],[610,306],[411,96],[808,136],[212,306],[410,96],[807,136],[211,306],[409,96],[806,136],[210,306],[408,96],[805,136],[209,306],[407,96],[804,136],[208,306],[406,96],[803,136],[207,306],[405,96],[802,136],[206,306]]],[5,-3,1,[[16,214],[413,96],[810,214],[214,214],[611,96],[1008,100],[412,96],[809,214],[213,214],[610,96],[1007,100],[411,96],[808,214],[212,214],[609,96],[1006,100],[410,96],[807,214],[211,214],[608,96],[1005,100],[409,96],[806,214],[210,214],[607,96],[1004,100],[408,96],[805,214],[209,214],[606,96]]],[5,-2,1,[[16,298],[413,284],[810,204],[214,298],[809,204],[213,298],[808,204],[212,298],[807,204],[211,298],[806,204],[210,298],[805,204],[209,298],[804,204],[208,298],[803,204],[207,298],[802,204],[206,298],[801,204],[205,298],[800,204],[204,298],[799,204],[203,298],[202,298],[996,284],[201,298],[995,284]]],[5,-1,0,[[16,80],[413,88],[810,60],[214,336],[611,224],[1008,88],[412,88],[809,60],[213,336],[610,224],[1007,88],[411,88],[808,60],[212,336],[609,224],[1006,88],[410,88],[807,60],[211,336],[608,224],[1005,88],[409,88],[806,60],[210,336],[607,224],[1004,88],[408,88],[805,60],[209,336],[606,224]]],[5,0,-1,[[413,330],[412,330],[213,330],[411,330],[212,330],[410,330],[211,330],[409,330],[210,330],[408,330],[209,330],[1003,330],[407,330],[208,330],[1002,330],[406,330],[207,330],[1001,330],[405,330],[206,330],[1000,330],[404,330],[205,330],[999,330],[403,234],[204,330],[998,330],[402,234],[203,330],[997,330]]],[5,1,-2,[[16,100],[413,100],[214,100],[611,70],[412,100],[213,100],[610,70],[411,100],[212,100],[609,70],[410,100],[211,100],[608,70],[409,100],[210,100],[607,70],[408,100],[209,100],[606,70],[407,100],[208,100],[605,70],[406,100],[207,100],[604,70],[405,100],[206,100],[603,70],[404,100],[205,100]]],[5,1,-1,[[16,202],[413,288],[810,408],[214,288],[611,400],[1008,400],[412,288],[809,408],[213,288],[610,400]]]];
+  const periodicPool=periodicCatalog.flatMap(([h,a,b,entries])=>entries.map(([n,k])=>[h,a,b,n,k]));
+  let lastRandom=-1,periodicPeriod=0;
   const presetSlope=-2;
   const normalize=a=>(a%TAU+TAU)%TAU;
   const short=n=>String(Number(n.toPrecision(11)));
@@ -426,7 +431,24 @@ input[aria-invalid=true]{border-color:#a7472d;background:#fff6f1}
     $("px").value=short(start[0]);$("py").value=short(start[1]);pointOK=true;
     announceError("pointError",["px","py"],"");
   }
+  function loadRandomPeriodic(){
+    // Uniform over the finite catalog, without an immediate repeat.
+    let i=Math.floor(Math.random()*(periodicPool.length-(lastRandom>=0?1:0)));
+    if(lastRandom>=0&&i>=lastRandom)i++;
+    lastRandom=i;
+    const [h,a,b,n,k]=periodicPool[i];
+    drag=null;pointOK=budgetOK=directionOK=true;isDraft=false;periodicPeriod=k;
+    start=geometry.outer[0].map((x,i)=>x+(n/1024)*(geometry.outer[1][i]-x));updatePointFields();
+    setInputs(Math.atan((a+b*Math.sqrt(2))/h));
+    const numerator=[a===0?"":String(a),b===0?"":(b<0?"−":a!==0?"+":"")+
+      (Math.abs(b)===1?"":String(Math.abs(b))+"*")+"√2"].join("")||"0";
+    $("slope").value=h===1?numerator:"("+numerator+")/"+h;
+    $("mode").value="bounces";limits.bounces=k;$("budget").value=String(k);setBudgetLabels();
+    announceError("budgetError",["budget"],"");
+    compute();distance=result.length;queue();
+  }
   function loadDraft(){
+    periodicPeriod=0;
     drag=null;pointOK=budgetOK=directionOK=true;isDraft=true;
     start=[...geometry.presetStart];updatePointFields();
     $("px").value="(38+27*√2)/16";$("py").value="(16+11*√2)/16";
@@ -467,6 +489,7 @@ input[aria-invalid=true]{border-color:#a7472d;background:#fff6f1}
     }
     if(result.reason==="tangent")return "The launch is tangent to the wall. Choose an inward direction.";
     if(result.reason==="invalid"||result.reason==="limit")return "The numerical trace stopped.";
+    if(periodicPeriod)return "Random periodic trajectory · closes after "+periodicPeriod+" reflections.";
     if(isDraft)return "Verified periodic orbit · returned to its starting point and direction.";
     return result.reason==="bounces"?"Reached the selected reflection count.":"Reached the selected distance.";
   }
@@ -509,14 +532,14 @@ input[aria-invalid=true]{border-color:#a7472d;background:#fff6f1}
     const p=[$("px").value,$("py").value].map(numberExpression);
     pointOK=p.every(Number.isFinite)&&geometry.contains(p);
     announceError("pointError",["px","py"],pointOK?"":"Enter a point in the billiard region or on either wall, not in the hole.");
-    if(pointOK)start=p;isDraft=false;compute();
+    if(pointOK)start=p;isDraft=false;periodicPeriod=0;compute();
   }
   ["px","py"].forEach(id=>$(id).addEventListener("input",readPoint));
   function readDirection(id){
     const raw=$(id).value.trim().replace(/−/g,"-");
     const inf=id==="slope"&&/^(?:[+-]?(?:∞|inf(?:inity)?)|vertical)$/i.test(raw);
     const n=numberExpression(raw);
-    directionOK=inf||Number.isFinite(n);isDraft=false;
+    directionOK=inf||Number.isFinite(n);isDraft=false;periodicPeriod=0;
     if(directionOK){
       if(id==="angle")setInputs((n%360)*Math.PI/180,id);
       else setInputs(inf?(raw.startsWith("-")?-Math.PI/2:Math.PI/2):Math.atan2(sense*n,sense),id);
@@ -524,15 +547,15 @@ input[aria-invalid=true]{border-color:#a7472d;background:#fff6f1}
     compute();
   }
   ["slope","angle"].forEach(id=>$(id).addEventListener("input",()=>readDirection(id)));
-  $("reverse").addEventListener("click",()=>{isDraft=false;setInputs(angle+Math.PI);compute();});
+  $("reverse").addEventListener("click",()=>{isDraft=false;periodicPeriod=0;setInputs(angle+Math.PI);compute();});
   $("budget").addEventListener("input",()=>{
     const mode=$("mode").value,v=$("budget").valueAsNumber;
     budgetOK=mode==="bounces"?Number.isInteger(v)&&v>=1&&v<=5000:Number.isFinite(v)&&v>=.000001&&v<=5000;
     announceError("budgetError",["budget"],budgetOK?"":mode==="bounces"?"Enter a whole number from 1 to 5000.":"Enter a distance from 0.000001 to 5000.");
-    if(budgetOK)limits[mode]=v;isDraft=false;compute();
+    if(budgetOK)limits[mode]=v;isDraft=false;periodicPeriod=0;compute();
   });
   $("mode").addEventListener("change",()=>{
-    budgetOK=true;isDraft=false;setBudgetLabels();
+    budgetOK=true;isDraft=false;periodicPeriod=0;setBudgetLabels();
     $("budget").value=limits[$("mode").value];announceError("budgetError",["budget"],"");compute();
   });
   function pointer(p){
@@ -553,7 +576,7 @@ input[aria-invalid=true]{border-color:#a7472d;background:#fff6f1}
     }
     if(best<=2.25)p=nearest;
     if(!geometry.contains(p)){pause();message="Select a point between the two walls, or on either wall.";queue();return;}
-    e.preventDefault();isDraft=false;start=p;updatePointFields();
+    e.preventDefault();isDraft=false;periodicPeriod=0;start=p;updatePointFields();
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
     table.setPointerCapture(e.pointerId);compute();
   });
@@ -576,6 +599,7 @@ input[aria-invalid=true]{border-color:#a7472d;background:#fff6f1}
   $("next").addEventListener("click",()=>{const z=hits[upperCount(distance)];if(z)seek(z.s1);});
   $("scrub").addEventListener("input",()=>seek(Number($("scrub").value)));
   $("labels").addEventListener("change",queue);$("preset").addEventListener("click",loadDraft);
+  $("randomPeriodic").addEventListener("click",loadRandomPeriodic);
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing){pause();queue();}});
   document.addEventListener("keydown",e=>{if(e.code==="Space"&&e.target===document.body){e.preventDefault();play();}});
   new ResizeObserver(queue).observe(table);
