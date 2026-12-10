@@ -341,7 +341,7 @@ input[aria-invalid=true]{border-color:#a7472d;background:#fff6f1}
         const {a,b}=geometry.sides[activeWall];line(ctx,toPixel(a,f),toPixel(b,f),"#157b80",3.3);
       }
       ctx.fillStyle="#60717a";ctx.textAlign="center";ctx.textBaseline="middle";
-      ctx.font=(f.small?"11":"13")+"px system-ui, sans-serif";ctx.fillText("Hole",...toPixel([0,0],f));
+      ctx.font=(f.small?"11":"13")+"px system-ui, sans-serif";
       if(showLabels)geometry.rings.forEach((ring,k)=>ring.forEach((p,i)=>{
         const n=Math.hypot(...p),sign=k?-1:1;
         label(ctx,rings[k][i],sign*9*p[0]/n,-sign*9*p[1]/n,(k?"I":"O")+i,f.small);
