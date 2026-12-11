@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>A corona Teichmüller curve</title>
+<style>
+:root{--ink:#1d3331;--muted:#526963;--line:#cbd5cf;--teal:#16554b;--red:#a64028;--paper:#fbfcf8;--ui:"Inter","Helvetica Neue",Arial,sans-serif;--serif:"STIX Two Text",Georgia,serif}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:#f3f5ef;color:var(--ink);font:15px/1.45 var(--ui)}main{max-width:1450px;margin:auto;padding:28px clamp(14px,3.8vw,60px) 35px}
+header{margin-bottom:20px}h1,h2,h3,p,figure{margin:0}h1{font:500 clamp(31px,3.2vw,49px)/1.12 var(--serif);letter-spacing:-.04em}header p,.hint,.small{color:var(--muted)}header p{margin-top:7px}.workbench{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(285px,.92fr);gap:20px;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:11px;overflow:hidden}.bar,.actions,.legend,.status,.row,.heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bar{padding:10px 14px;justify-content:space-between;border-bottom:1px solid var(--line)}.switch{display:inline-flex;background:#e9eee7;border-radius:6px;padding:3px;gap:2px}.switch button{min-height:29px;font-size:12px;padding:3px 9px;border:0;background:transparent}.switch button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px #20352b2b;color:var(--teal)}
+button,select,input{font:inherit;color:inherit}button,select,input[type=text],input[type=number]{border:1px solid #b5c3ba;background:#fff;border-radius:5px;min-height:34px;padding:5px 8px}button{cursor:pointer;font-size:13px;font-weight:550;white-space:nowrap}button:hover:enabled,select:hover{border-color:#648579;background:#f2f6f1}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible,summary:focus-visible{outline:3px solid #6fa994;outline-offset:2px}button.primary,button.primary:hover{background:var(--teal);color:white;border-color:var(--teal)}input[type=checkbox],input[type=range]{accent-color:var(--teal)}.check{display:inline-flex;align-items:center;gap:4px;font-size:12px;cursor:pointer}.stage{height:clamp(345px,35vw,545px);background:#f9faf5;position:relative}.stage.full{height:clamp(465px,49vw,660px)}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}.legend{padding:8px 14px 0;gap:13px;font-size:12px;color:var(--muted)}.chip{display:inline-flex;gap:4px;align-items:center}.swatch{width:13px;height:10px;border:1px solid #627d7355;border-radius:2px}.tools{border-top:1px solid var(--line);padding:11px 14px}.actions{gap:6px}.actions select{font-size:12px;margin-left:auto}.seek{display:flex;align-items:center;margin-top:8px;gap:9px}.seek input{flex:1;min-width:45px}.seek output,.numbers{font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted)}.status{border-top:1px solid #dfe5dd;padding:8px 14px;min-height:37px;justify-content:space-between;font-size:12px}.status #state{font-weight:550}
+aside{padding:16px 18px}.heading{justify-content:space-between}h2{font:500 22px/1.15 var(--serif);letter-spacing:-.022em}h3{font-size:13px;margin:12px 0 5px}label.field{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}.field input,.field select{width:100%;min-width:0;color:var(--ink);font-size:14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:7px}.hint{font-size:12px;line-height:1.45;margin:6px 0}.divider{border-top:1px solid #dfe5dd;margin:13px 0}.dirrow{display:grid;grid-template-columns:1fr 53px;align-items:center;gap:12px;margin:9px 0}.dirrow .two{grid-template-columns:minmax(70px,1.3fr) minmax(48px,.8fr)}#dial{border-radius:50%;aspect-ratio:1;width:52px;height:52px;touch-action:none;cursor:crosshair}.row{margin-top:8px}.row button{min-height:29px;padding:3px 9px}.err{color:#943921;font-size:12px;margin-top:3px}.err:empty{display:none}.math{font-family:var(--serif);font-size:1.1em}.inlineField{font-size:12px;display:inline-flex;align-items:center;gap:5px;color:var(--muted)}.inlineField input{width:78px;font-size:13px;min-height:30px}.tools .primary{min-width:70px}.explain{margin:14px 1px 0;font-size:13px;color:var(--muted)}.explain summary{cursor:pointer;font-weight:600}.explain p{margin:6px 0;max-width:90ch}.explain a{color:var(--teal)}.cap{color:#853c35}.low{color:#1f5c64}
+@media(max-width:980px){main{padding:18px 15px}.workbench{grid-template-columns:minmax(0,1.85fr) minmax(264px,.9fr);gap:12px}.actions{gap:4px}.actions button{padding:4px 7px}.stage{height:360px}.stage.full{height:475px}.bar{padding:8px}aside{padding:13px}}
+@media(max-width:760px){.workbench{grid-template-columns:1fr}.stage{height:clamp(245px,50vw,365px)}.stage.full{height:clamp(370px,73vw,510px)}.actions select{margin-left:0}.legend{padding-top:6px}.controls-bottom{display:flex;gap:10px;flex-wrap:wrap}.bar{gap:4px}.bar .check{font-size:11px}h1{font-size:32px}aside{padding:15px}.actions button{font-size:12px}.status{gap:3px}.switch button{font-size:11px}}
+
+#cylToggle[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}
+.cylBar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cylPanel{border-top:1px solid var(--line);padding:11px 14px;background:#f6f8f2}.cylPanel .heading{gap:7px}.cylPanel h2{font-size:19px}
+.cylPanel p{color:var(--muted);font-size:12px;margin:6px 0}.cylList{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.cylList button{padding:2px 6px;min-height:26px;font-size:12px;display:inline-flex;align-items:center;gap:4px}
+.cylList button[aria-pressed=true]{outline:1.5px solid var(--teal);border-color:var(--teal);background:#eff6ed}
+.cylList i{height:10px;width:10px;border-radius:2px;border:1px solid #0002}
+.cylPanel .row button{font-size:12px}.cylPanel #cylStats{color:var(--ink);font-variant-numeric:tabular-nums}
+</style></head>
+<body><main>
+<header><h1>A corona Teichmüller curve</h1><p><span class="math"><i>s</i> = (√17 − 1)/2.</span></p></header>
+<div class="workbench"><figure class="panel">
+<div class="bar"><div class="cylBar"><div class="switch" aria-label="Surface view"><button id="chainView" aria-pressed="true">12-tile chain</button><button id="coverView" aria-pressed="false">24-tile unfolding</button></div><button id="cylToggle" aria-pressed="false" aria-controls="cylPanel">Cylinders</button></div><div><label class="check"><input type="checkbox" id="letters" checked> Edge labels</label> <label class="check" title="Label the six vertices of the starting hexagon"><input type="checkbox" id="vertices"> Vertex labels</label> <label class="check"><input type="checkbox" id="preview" checked> Preview path</label></div></div>
+<div class="stage" id="stage"><canvas id="surface" aria-label="Interactive hexagon chain. Click to place or drag to aim. The launch fields provide keyboard controls."></canvas></div>
+<section id="cylPanel" class="cylPanel" hidden><div class="heading"><h2 id="cylTitle">Cylinder decomposition</h2><label class="check"><input type="checkbox" id="bounds" checked> Saddle connections</label></div>
+<p id="cylInfo" role="status"></p><div id="cylList" class="cylList" aria-label="Cylinder to highlight"></div><p id="cylStats"></p>
+<div class="row"><button id="findLaunch">Highlight launch cylinder</button><button id="traceCylinder">Trace this cylinder</button><button id="horizontal">Use horizontal slope</button></div></section>
+<div class="legend" id="shapeLegend"><span>Hexagon shapes</span><span class="chip"><i class="swatch" style="background:#acd7c6"></i>I</span><span class="chip"><i class="swatch" style="background:#ebbb87"></i>II</span><span class="chip"><i class="swatch" style="background:#afc8e8"></i>III</span><span id="edgeHint">Hover over an edge to see its partner.</span></div>
+<div class="tools"><div class="actions"><button id="play" class="primary">▶ Play</button><button id="restart">Restart</button><button id="step">Next edge</button><button id="full">Show full path</button><button id="random">Random periodic trajectory</button><select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
+<div class="seek"><input type="range" id="seek" min="0" max="1" value="0" step="any" aria-label="Distance travelled"><output id="distance"></output></div></div>
+<div class="status"><span id="state" role="status"></span><span class="numbers" id="counts"></span></div></figure>
+<aside class="panel"><div class="heading"><h2>Launch conditions</h2><button id="demo">Load example</button></div>
+<form id="launchForm"><h3>Starting point</h3><div class="two"><label class="field">x<input id="px" type="text" required></label><label class="field">y<input id="py" type="text" required></label></div>
+<p class="hint" id="coordsHint"></p>
+<div class="dirrow"><div class="two"><label class="field">Slope dy/dx<input id="slope" type="text" required></label><label class="field">Angle (°)<input id="angle" type="text" required></label></div><canvas id="dial" tabindex="0" aria-label="Direction dial. Drag to aim, or use the arrow keys to rotate."></canvas></div>
+<div class="row"><button id="reverse" type="button">Reverse</button><button type="submit" class="primary">Set launch</button></div>
+<p class="hint">Drag the dial to change direction without moving the starting point.</p>
+<div class="divider"></div><div class="two"><label class="field">Stop after<select id="limitType"><option value="edges">Edge crossings</option><option value="distance">Distance</option></select></label><label class="field"><span id="limitLabel">Crossings</span><input id="limit" type="number" min="1" max="5000" value="600" required></label></div>
+<p class="hint">The trace also stops at a cone point or on return to the launch state.</p><div id="launchError" class="err" role="alert"></div></form><div class="divider"></div>
+<section><h2>Periodic slopes</h2><p class="hint" id="periodRule">The periodic directions are vertical and all slopes <span class="math"><i>a</i> + <i>b</i>√17</span> with rational <i>a</i> and <i>b</i>. Every trajectory in these directions closes unless it hits a cone point.</p>
+<form class="row" id="abForm"><label class="inlineField">a <input type="text" id="a" value="0"></label><label class="inlineField">b <input type="text" id="b" value="0"></label><button>Use slope</button></form>
+<div class="row"><button data-slope="1">1</button><button data-slope="√17">√17</button><button data-slope="(1+√17)/4">(1 + √17)/4</button><button data-slope="∞">Vertical ∞</button></div><div id="slopeError" class="err" role="alert"></div></section></aside></div>
+<details class="explain"><summary>How the edge identifications work</summary><p>Cross a shared side directly into its neighbor. At a labeled boundary, continue from the same position along the matching side. In the 12-tile chart, <b class="low">lowercase</b> letters apply a translation and <b class="cap">capitals</b> apply a half-turn. The second chain in the 24-tile view is rotated by 180°, so crossing any edge there preserves the velocity in the drawing. Each of the three colors marks four congruent hexagons in the 12-tile chain.</p><p>At a cone point the outgoing straight ray is ambiguous. A regular tile vertex can be crossed. The default horizontal orbit closes after 10 tile crossings, including 4 paired boundary crossings. The simulator checks for a return to the same position, direction and sheet. For the quadratic-field periodic-direction theorem, see <a href="https://people.math.harvard.edu/~ctm/papers/home/text/papers/flux/flux.pdf#page=30" target="_blank" rel="noopener">McMullen, Theorem A.1</a>.</p></details>
+<noscript>Enable JavaScript to trace a trajectory.</noscript></main>
+<script>
+const Corona = (() => {
+  'use strict';
+  const EPS=2e-10, parallel=4e-14;
+  const add=(a,b)=>[a[0]+b[0],a[1]+b[1]], sub=(a,b)=>[a[0]-b[0],a[1]-b[1]];
+  const mul=(a,t)=>[a[0]*t,a[1]*t], dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+  const cross=(a,b)=>a[0]*b[1]-a[1]*b[0], norm=a=>Math.hypot(...a);
+  const mix=(a,b,t)=>add(a,mul(sub(b,a),t));
+  const triangles=[[5,0,1],[1,2,3],[1,3,4],[1,4,5]];
+  const labels=['AbYx','dCtU','EfWv','AbpQ','GhSr','EfYx','IjOn','GhWv','KltU','IjSr','dCpQ','KlOn'];
+  const names=['I','III','II','II','III','I','I','III','II','II','III','I'];
+  const color={I:'#acd7c6',II:'#ebbb87',III:'#afc8e8'};
+  function shape(s){
+    const I=[[2+2*s,0],[1.5+2*s,s/2],[3+2*s,s],[2+s,1],[1.5+1.5*s,(3-s)/2],[2*s,0]];
+    const III=[[3+s,1+s],[3+s,s],I[2],I[3],[3+s/2,1.5],[3,s]];
+    const II=[III[0],[3+s/2,1.5+s],[3+s,3+s],[1+s,1+s],[1.5+s,1.5*s],III[5]];
+    const base={I,II,III};
+    const transform=[([x,y])=>[x,y],([x,y])=>[y,x],([x,y])=>[-y,x],([x,y])=>[-x,y]];
+    const tiles=names.map((n,f)=>base[n].map(transform[Math.floor(f/3)]));
+    const pairs=new Map();
+    const sides=tiles.map((poly,t)=>poly.map((a,j)=>{
+      const b=poly[(j+1)%6],d=sub(b,a);
+      let label=null,to,sign=1;
+      if(j===2)to=t%2?t-1:t+1;
+      else if(j===5 && t!==0 && t!==11)to=t%2?t+1:t-1;
+      else {
+        label=j===5?'M':labels[t][[0,1,3,4].indexOf(j)];
+        sign=label===label.toUpperCase()?-1:1;
+      }
+      const edge={a,b,d,len:norm(d),j,t,to,sign,label};
+      if(label){if(!pairs.has(label))pairs.set(label,[]);pairs.get(label).push(edge);}
+      return edge;
+    }));
+    for(const group of pairs.values()){
+      if(group.length!==2)throw Error('Unpaired chain edge');
+      const [a,b]=group; a.to=b.t;b.to=a.t;
+    }
+    const winding=tiles.map(poly=>Math.sign(poly.reduce((sum,p,j)=>sum+cross(p,poly[(j+1)%6]),0)));
+    return {s,tiles,sides,pairs,winding};
+  }
+  function bary(poly,p){
+    for(const ids of triangles){
+      const [a,b,c]=ids.map(i=>poly[i]),u=sub(b,a),v=sub(c,a),z=sub(p,a);
+      const D=cross(u,v),r=cross(z,v)/D,t=cross(u,z)/D;
+      if(Math.min(r,t,1-r-t)>=-EPS)return {ids,w:[1-r-t,r,t]};
+    }
+    return null;
+  }
+  const fromBary=(poly,m)=>m.ids.reduce((p,i,k)=>add(p,mul(poly[i],m.w[k])),[0,0]);
+  function onEdge(e,p){
+    const z=sub(p,e.a),f=dot(z,e.d)/(e.len*e.len);
+    return Math.abs(cross(e.d,z))<=EPS*e.len && f>=-EPS && f<=1+EPS;
+  }
+  function firstHit(edges,p,v,skip){
+    let best=null;
+    function candidate(j,t,r){
+      if(t<=EPS||r< -EPS||r>1+EPS||(best&&t>=best.t))return;
+      best={j,t,r:Math.max(0,Math.min(1,r))};
+    }
+    for(const e of edges){
+      if(e.j===skip)continue;
+      const z=sub(e.a,p),den=cross(v,e.d);
+      if(Math.abs(den)<=parallel*e.len){
+        if(Math.abs(cross(z,v))<=EPS){candidate(e.j,dot(z,v),0);candidate(e.j,dot(sub(e.b,p),v),1);}
+      }else candidate(e.j,cross(z,e.d)/den,cross(z,v)/den);
+    }
+    return best;
+  }
+  function outgoingAtVertex(S,t,sheet,k,absoluteDir){
+    // A regular marked vertex has total angle 2π on the orientation cover.
+    // Traverse its fan in both sheets, using the same physical direction throughout.
+    const queue=[[t,sheet]],seen=new Set(), candidates=[];
+    for(let i=0;i<queue.length;i++){
+      const [f,h]=queue[i],key=f+':'+h;
+      if(seen.has(key))continue;seen.add(key);
+      const v=mul(absoluteDir,h),dirs=[(k+5)%6,k].map(j=>S.sides[f][j]);
+      const scores=dirs.map(e=>S.winding[f]*cross(e.d,v)/e.len);
+      if(Math.min(...scores)>=-parallel)candidates.push({score:Math.min(...scores),t:f,sheet:h});
+      for(const e of dirs)queue.push([e.to,h*e.sign]);
+    }
+    return candidates.sort((a,b)=>b.score-a.score)[0];
+  }
+  function trace(S,launch,dir,limits){
+    const parts=[];
+    let length=0,crossings=0,identifications=0,t=launch.t,sheet=launch.sheet,p=launch.p.slice(),skip=-1;
+    const abs=mul(dir,1/norm(dir)), finish=reason=>({parts,length,crossings,identifications,reason});
+    const vtx=S.tiles[t].findIndex(x=>norm(sub(x,p))<=EPS);
+    if(vtx===1||vtx===4)return finish('singularity');
+    if(vtx>=0){
+      const dest=outgoingAtVertex(S,t,sheet,vtx,abs);
+      if(!dest)return finish('precision');
+      t=dest.t;sheet=dest.sheet;p=S.tiles[t][vtx];
+    }else{
+      const e=S.sides[t].find(e=>onEdge(e,p));
+      if(e){
+        const component=S.winding[t]*cross(e.d,mul(abs,sheet))/e.len;
+        if(component< -parallel){
+          const ratio=dot(sub(p,e.a),e.d)/(e.len*e.len),other=S.sides[e.to][e.j];
+          p=mix(other.a,other.b,ratio);t=e.to;sheet*=e.sign;
+        }
+      }
+    }
+    const origin={t,sheet,p:p.slice()};
+    for(let n=0;n<25000;n++){
+      const v=mul(abs,sheet),hit=firstHit(S.sides[t],p,v,skip);
+      if(!hit)return finish('precision');
+      const e=S.sides[t][hit.j], remaining=limits.distance-length;
+      let travel=hit.t, event=e.label?'pair':'seam';
+      let k=hit.r*e.len<EPS?e.j:(1-hit.r)*e.len<EPS?(e.j+1)%6:-1;
+      if(k>=0)event=k===1||k===4?'singularity':'regular';
+      if(remaining<travel-EPS){travel=remaining;event='distance';k=-1;}
+      // Detect the first return to the launch point even when it is inside a tile.
+      if(t===origin.t&&sheet===origin.sheet&&n>0){
+        const delta=sub(origin.p,p),along=dot(delta,v);
+        if(along>EPS && along<=travel+EPS && Math.abs(cross(delta,v))<EPS){
+          travel=along;event='closed';k=-1;
+        }
+      }
+      const end=event==='closed'?origin.p.slice():event==='distance'?add(p,mul(v,travel)):mix(e.a,e.b,hit.r);
+      const seg={t,sheet,a:p,b:end,begin:length,end:length+travel,event,label:e.label,j:e.j,k,crossings,identifications};
+      parts.push(seg);length=seg.end;
+      if(['singularity','distance','closed'].includes(event))return finish(event);
+      let dest;
+      if(k>=0){
+        dest=outgoingAtVertex(S,t,sheet,k,abs);if(!dest)return finish('precision');
+        t=dest.t;sheet=dest.sheet;p=S.tiles[t][k];skip=-1;
+      }else{
+        t=e.to;sheet*=e.sign;const target=S.sides[t][e.j];
+        p=mix(target.a,target.b,hit.r);skip=e.j;
+      }
+      crossings++;if(event==='pair')identifications++;
+      Object.assign(seg,{after:p,nt:t,ns:sheet,crossings,identifications});
+      if(t===origin.t&&sheet===origin.sheet&&norm(sub(p,origin.p))<EPS)return finish('closed');
+      if(crossings>=limits.edges)return finish('edges');
+      if(length>=limits.distance-EPS)return finish('distance');
+    }
+    return finish('cap');
+  }
+  return {shape,bary,fromBary,trace,names,color,add,sub,mul,cross,dot,norm,mix,onEdge,triangles};
+})();
+
+</script>
+<script>
+
+
+
+const Parameters=(()=>{
+  function expression(raw,s){
+    const input=raw.trim().toLowerCase().replaceAll('−','-').replaceAll('×','*').replaceAll('÷','/').replace(/([\d)])\s*(?=√|sqrt)/g,'$1*');
+    if(!input||input.length>440)throw Error('Enter a number or a short expression.');
+    let i=0;
+    function space(){while(i<input.length&&/\s/.test(input[i]))i++;}
+    function eat(c){space();if(input.startsWith(c,i)){i+=c.length;return true;}return false;}
+    function atom(){
+      if(eat('+'))return atom();if(eat('-'))return -atom();
+      if(eat('sqrt')||eat('√'))return Math.sqrt(atom());
+      if(eat('(')){const a=sum();if(!eat(')'))throw Error('A closing parenthesis is missing.');return a;}
+      if(eat('s'))return s;
+      space();const m=input.slice(i).match(/^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?/);
+      if(!m)throw Error('Use numbers, s, sqrt(…), fractions or parentheses.');
+      i+=m[0].length;return Number(m[0]);
+    }
+    function product(){let a=atom();while(true){if(eat('*'))a*=atom();else if(eat('/'))a/=atom();else break;}return a;}
+    function sum(){let a=product();while(true){if(eat('+'))a+=product();else if(eat('-'))a-=product();else break;}return a;}
+    const a=sum();space();if(i!==input.length||!Number.isFinite(a))throw Error('Enter a finite expression. Use * for multiplication.');return a;
+  }
+  function gcd(a,b){a=a<0n?-a:a;b=b<0n?-b:b;while(b)[a,b]=[b,a%b];return a;}
+  function rational(raw){
+    const txt=raw.trim().replaceAll('−','-');
+    const m=txt.match(/^([+-]?\d{1,100})(?:\s*\/\s*([+-]?\d{1,100}))?$/);
+    let p,q;
+    if(m){p=BigInt(m[1]);q=BigInt(m[2]??1);}
+    else{
+      const d=txt.match(/^([+-]?)(\d{0,100})\.(\d{1,100})$/);
+      if(!d)throw Error('Enter an integer, fraction, or terminating decimal.');
+      p=BigInt(d[1]+d[2]+d[3]);q=10n**BigInt(d[3].length);
+    }
+    if(!q)throw Error('The denominator must be nonzero.');
+    if(q<0n){p=-p;q=-q;}
+    const g=gcd(p,q);return [p/g,q/g];
+  }
+  function quadraticSlope(a,b,d){
+    const [an,ad]=rational(a),[bn,bd]=rational(b);
+    const show=(n,q)=>q===1n?String(n):n+'/'+q;
+    if(bn===0n)return show(an,ad);
+    const magnitude=bn<0n?-bn:bn;
+    const root=(magnitude===bd?'':show(magnitude,bd)+'×')+'√'+d;
+    return (an===0n?(bn<0n?'−':''):show(an,ad)+(bn<0n?' − ':' + '))+root;
+  }
+  return {expression,quadraticSlope};
+})();
+
+
+
+</script>
+<script>
+// Sweep triangles transverse to the flow on the full translation cover.
+// The function is self-contained so long decompositions can run in a cancellable worker.
+function cylinderDecomposition(shape, direction, budget=60000) {
+  const tol=2e-10, unit=Math.hypot(...direction),u=direction.map(x=>x/unit);
+  const height=p=>u[0]*p[1]-u[1]*p[0],along=p=>u[0]*p[0]+u[1]*p[1];
+  const sub=(p,q)=>[p[0]-q[0],p[1]-q[1]], mix=(p,q,r)=>[p[0]+r*(q[0]-p[0]),p[1]+r*(q[1]-p[1])];
+  const det=(p,q)=>p[0]*q[1]-p[1]*q[0];
+  const faces=[],pending=[],unpaired=new Map(),cells=[];
+  let area=0;
+  function check(condition,reason){if(!condition)throw Error(reason);}
+  function insert(f,h){
+    const key=Math.round(h/tol);
+    for(let i=key-1;i<=key+1;i++){
+      const v=f.known.get(i);
+      if(v!==undefined&&Math.abs(v-h)<=tol)return;
+    }
+    check(pending.length<budget,'budget');
+    f.known.set(key,h);pending.push([f,h]);
+  }
+  const ends = (t,k,h)=>t+':'+k+':'+h;
+  for(const sheet of [1,-1])for(const [t,poly] of shape.tiles.entries()){
+    for(const ids of [[5,0,1],[1,2,3],[1,3,4],[1,4,5]]){
+      const ps=ids.map(i=>poly[i].map(x=>sheet*x));
+      const hs=ps.map(height);
+      const f={t,sheet,ids,ps,hs,es:[],known:new Map(),bands:[]};faces.push(f);
+      area+=Math.abs(det(sub(ps[1],ps[0]),sub(ps[2],ps[0])))/2;
+      for(let j=0;j<3;j++){
+        const next=(j+1)%3,a=ids[j],b=ids[next],lo=Math.min(a,b),hi=Math.max(a,b);
+        let key='inside:'+ends(t,lo+'-'+hi,sheet);
+        const outer=(a+1)%6===b?a:(b+1)%6===a?b:null;
+        if(outer!==null){
+          const partner=shape.sides[t][outer];
+          key='pair:'+ [ends(t,outer,sheet),ends(partner.to,outer,sheet*partner.sign)].sort().join('/');
+        }
+        // Both half-edges use the same endpoint order, including across gluings.
+        const first=a<b?j:next,second=a<b?next:j;
+        const e={f,first,second,p:ps[first],q:ps[second],h:hs[first],dh:hs[second]-hs[first],op:null};
+        f.es.push(e);
+        if(unpaired.has(key)){e.op=unpaired.get(key);e.op.op=e;unpaired.delete(key);}
+        else unpaired.set(key,e);
+      }
+      hs.forEach(h=>insert(f,h));
+    }
+  }
+  check(unpaired.size===0,'precision');
+  const at=(e,h)=>mix(e.p,e.q,Math.max(0,Math.min(1,(h-e.h)/e.dh)));
+  const mapped=(e,h)=>e.op.h+(h-e.h); // translation preserves transverse displacement
+  // Extend the leaf through every marked vertex across triangle edges.
+  // Stop propagating at vertices, where all incident sectors are already seeded.
+  for(let i=0;i<pending.length;i++){
+    const [f,h]=pending[i];
+    for(const e of f.es){
+      const a=e.h,b=a+e.dh;
+      if(h>Math.min(a,b)+tol && h<Math.max(a,b)-tol)insert(e.op.f,mapped(e,h));
+    }
+  }
+  // The trace through a midpoint represents the whole open band between cuts.
+  for(const f of faces){
+    const cuts=[...f.known.values()].sort((a,b)=>a-b);f.cuts=cuts;
+    for(let k=0;k<cuts.length-1;k++){
+      const lo=cuts[k],hi=cuts[k+1],m=(lo+hi)/2;
+      check(hi-lo>2*tol,'precision');
+      const es=f.es.filter(e=>(m-e.h)*(m-e.h-e.dh)<0);
+      check(es.length===2,'precision');
+      es.sort((a,b)=>along(at(a,m))-along(at(b,m)));
+      const [entry,exit]=es,poly=[at(entry,lo),at(exit,lo),at(exit,hi),at(entry,hi)];
+      const length=along(at(exit,m))-along(at(entry,m));
+      const touches=h=>f.hs.some((v,i)=>Math.abs(v-h)<=tol && [1,4].includes(f.ids[i]));
+      const cell={f,k,lo,hi,entry,exit,length,poly,lowerCone:touches(lo),upperCone:touches(hi),incoming:0};
+      f.bands.push(cell);cells.push(cell);
+    }
+  }
+  function containing(f,h){
+    let a=0,b=f.cuts.length-1;
+    while(b-a>1){const m=(a+b)>>1;if(f.cuts[m]<h)a=m;else b=m;}
+    return f.bands[a];
+  }
+  for(const c of cells){
+    const e=c.exit,other=containing(e.op.f,mapped(e,(c.lo+c.hi)/2));
+    check(other&&other.entry===e.op&&Math.abs(mapped(e,c.lo)-other.lo)<4*tol &&
+          Math.abs(mapped(e,c.hi)-other.hi)<4*tol,'precision');
+    c.next=other;other.incoming++;
+  }
+  check(cells.every(c=>c.incoming===1),'precision');
+  const cycles=[];
+  for(const initial of cells){
+    if(initial.cycle)continue;
+    const cycle={id:cycles.length,c:0,h:initial.hi-initial.lo,upper:false,lower:false,n:0};
+    cycles.push(cycle);
+    let cell=initial;
+    do{
+      check(!cell.cycle,'precision');cell.cycle=cycle;cycle.n++;
+      cycle.c+=cell.length;cycle.upper||=cell.upperCone;cycle.lower||=cell.lowerCone;
+      cell=cell.next;
+    }while(cell!==initial);
+  }
+  // A leaf through a regular tile vertex can split the sweep, but it does not
+  // separate maximal cylinders. Join the two strips on either side of such a leaf.
+  const parent=cycles.map(c=>c.id);
+  function root(i){while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i];}return i;}
+  function join(a,topA,b,topB){
+    const criticalA=topA?a.cycle.upper:a.cycle.lower,criticalB=topB?b.cycle.upper:b.cycle.lower;
+    check(criticalA===criticalB,'precision');if(criticalA)return;
+    check(Math.abs(a.cycle.c-b.cycle.c)<1e-8*Math.max(1,a.cycle.c),'precision');
+    parent[root(b.cycle.id)]=root(a.cycle.id);
+  }
+  for(const f of faces){
+    for(let i=1;i<f.bands.length;i++)join(f.bands[i-1],true,f.bands[i],false);
+    for(const e of f.es){
+      if(Math.abs(e.dh)>tol)continue;
+      const adjacent=side=>{const face=side.f,top=Math.abs(face.cuts.at(-1)-side.h)<=tol;
+        return [top?face.bands.at(-1):face.bands[0],top];};
+      const [a,x]=adjacent(e),[b,y]=adjacent(e.op);
+      check(x!==y,'precision');join(a,x,b,y);
+    }
+  }
+  const groups=new Map();
+  for(const c of cycles){
+    const key=root(c.id);
+    if(!groups.has(key))groups.set(key,{circumference:c.c,height:0,patches:[],boundary:[],upper:0,lower:0});
+    const g=groups.get(key);
+    g.height+=c.h;g.upper+=Number(c.upper);g.lower+=Number(c.lower);
+  }
+  const grouped=[...groups.values()];
+  for(const g of grouped)check(g.upper===1&&g.lower===1,'precision');
+  for(const c of cells){
+    const g=groups.get(root(c.cycle.id)),f=c.f;
+    g.patches.push({t:f.t,sheet:f.sheet,poly:c.poly});
+    const score=c.length*(c.hi-c.lo);
+    if(!g.sample||g.sample.score<score){
+      const midpoint=mix(mix(c.poly[0],c.poly[1],.5),mix(c.poly[2],c.poly[3],.5),.5);
+      g.sample={t:f.t,sheet:f.sheet,p:midpoint.map(v=>v*f.sheet),score};
+    }
+    for(const [crit,a,b] of [[c.cycle.lower,0,1],[c.cycle.upper,3,2]]){
+      if(crit && Math.hypot(...sub(c.poly[a],c.poly[b]))>tol)
+        g.boundary.push({t:f.t,sheet:f.sheet,a:c.poly[a],b:c.poly[b]});
+    }
+  }
+  let total=0;
+  for(const g of grouped){g.area=g.height*g.circumference;total+=g.area;}
+  check(Math.abs(area-total)<1e-8*area,'precision');
+  grouped.sort((a,b)=>Math.round(b.area*1e8)-Math.round(a.area*1e8));
+  return {groups:grouped,area};
+}
+
+</script>
+<script>
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const {add,sub,mul,norm,dot,cross,mix,bary,fromBary}=Corona;
+  const canvas=$('surface'), ctx=canvas.getContext('2d'), dial=$('dial');
+  const fmt=(n,d=8)=>Number(n.toFixed(d)).toString();
+  const S=Corona.shape((Math.sqrt(17)-1)/2);
+  let cover=false;
+  let launch,direction,slopeText;
+  let limits={edges:600,distance:Infinity},path,pos=0,playing=false,anim=0,last=0;
+  let pointer=null,hover=null,layout,background=null,dirSource='slope',notice='';
+  $('letters').checked=window.innerWidth>550;
+  // Cylinders belong to the translation cover. Their patches are expressed in
+  // its developed axes, with both sheets already placed in the drawing.
+  const cylColors=['#67af9e','#e4ab58','#82a6d6','#c48ca8','#9cbc70','#a38cc9','#6ebbcf',
+    '#e39979','#c1be65','#7c9fb7','#bf9268','#7cac83','#c893c0','#8993cb','#c17469',
+    '#93c8ae','#879462','#cfaed1','#69a4ac','#bca279','#b56d92','#a9b9de','#9dc6cb','#e9bc9c'];
+  let cylindersOn=false,cylData=null,cylFocus=-1,cylKey='',cylJob=null,cylTimer=0,previousCover=false;
+  const cylIndex=new Map();
+  function stopCylinderJob(){
+    clearTimeout(cylTimer);
+    if(cylJob){cylJob.terminate();cylJob=null;}
+  }
+  function launchCylinder(){
+    if(!cylData)return -1;
+    const p=mul(launch.p,launch.sheet),box=cylIndex.get(launch.t+':'+launch.sheet);
+    if(!box)return -1;
+    for(const edge of box.boundaries){
+      const d=sub(edge.b,edge.a),z=sub(p,edge.a),l=norm(d);
+      if(Math.abs(cross(d,z))<=1e-8*l && dot(z,d)>=-1e-8*l && dot(sub(p,edge.b),d)<=1e-8*l)return -1;
+    }
+    for(const piece of box.patches){
+      if(piece.poly.every((v,k)=>{
+        const d=sub(piece.poly[(k+1)%4],v);
+        return cross(d,sub(p,v))>=-1e-9*norm(d);
+      }))return piece.group;
+    }
+    return -1;
+  }
+  const cylinderNumber=x=>Number(x.toPrecision(6)).toString();
+  function cylinderStats(){
+    if(!cylData)return;
+    const at=launchCylinder(),g=cylData.groups[cylFocus];
+    $('findLaunch').disabled=at<0;$('traceCylinder').disabled=!g;
+    $('cylStats').textContent=g?'C'+(cylFocus+1)+' · circumference '+cylinderNumber(g.circumference)+
+      ' · height '+cylinderNumber(g.height)+' · '+(100*g.area/cylData.area).toFixed(2)+'% of the surface':
+      (at>=0?'Launch point in C'+(at+1)+'.':'Launch point on a cylinder boundary.')+' Select a cylinder to see its height and circumference.';
+  }
+  function focusCylinder(i){
+    cylFocus=i;for(const b of $('cylList').children)b.setAttribute('aria-pressed',String(Number(b.dataset.id)===i));
+    cylinderStats();background=null;draw();
+  }
+  function readyCylinders(result){
+    cylData=result;cylFocus=-1;cylIndex.clear();
+    for(let i=0;i<result.groups.length;i++){
+      const g=result.groups[i];
+      for(const p of g.patches){
+        const key=p.t+':'+p.sheet;
+        if(!cylIndex.has(key))cylIndex.set(key,{boundaries:[],patches:[]});
+        cylIndex.get(key).patches.push({poly:p.poly,group:i});
+      }
+      for(const e of g.boundary)cylIndex.get(e.t+':'+e.sheet).boundaries.push(e);
+    }
+    $('cylTitle').textContent=result.groups.length+' cylinders';
+    $('cylInfo').textContent='Slope '+slopeText+' · Each color follows one cylinder across the paired edges. Click a colored band to isolate it.';
+    const list=$('cylList');list.replaceChildren();
+    for(let i=-1;i<result.groups.length;i++){
+      const b=document.createElement('button');b.type='button';b.dataset.id=i;
+      if(i>=0){const icon=document.createElement('i');icon.style.background=cylColors[i%cylColors.length];b.append(icon);}
+      b.append(i<0?'All':'C'+(i+1));b.setAttribute('aria-pressed',String(i===-1));
+      b.onclick=()=>focusCylinder(i);list.append(b);
+    }
+    cylinderStats();background=null;draw();
+  }
+  function updateCylinders(){
+    if(!cylindersOn)return;
+    let v=mul(direction,1/norm(direction));
+    if(v[0]<0||(v[0]===0&&v[1]<0))v=mul(v,-1);
+    const key=[S.s,...v].join(':');
+    if(key===cylKey){cylinderStats();return;}
+    stopCylinderJob();cylKey=key;cylData=null;cylFocus=-1;cylIndex.clear();
+    $('cylTitle').textContent='Cylinder decomposition';$('cylList').replaceChildren();$('cylStats').textContent='';
+    $('findLaunch').disabled=$('traceCylinder').disabled=true;
+    $('cylInfo').textContent='Following the leaves through the cone points…';
+    function done(reply){
+      if(key!==cylKey||!cylindersOn)return;
+      stopCylinderJob();
+      if(reply.data){readyCylinders(reply.data);return;}
+      $('cylInfo').textContent=reply.reason==='budget'?
+        'No complete decomposition resolved within the computation limit. Try a simpler periodic slope, such as 0 or 1.':
+        'The cylinder boundaries could not be separated reliably at this precision. Try a simpler periodic slope.';
+      background=null;draw();
+    }
+    cylTimer=setTimeout(()=>{
+      const geo={tiles:S.tiles,sides:S.sides.map(es=>es.map(({to,sign})=>({to,sign})))};
+      try{
+        const src=cylinderDecomposition.toString()+'\nonmessage=e=>{try{postMessage({data:cylinderDecomposition(...e.data)})}catch(err){postMessage({reason:err.message})}}';
+        const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+        try{cylJob=new Worker(url);}finally{URL.revokeObjectURL(url);}
+        cylJob.onmessage=e=>done(e.data);
+        cylJob.onerror=e=>{
+          e.preventDefault();
+          if(key!==cylKey||!cylindersOn)return;
+          try{done({data:cylinderDecomposition(geo,v)});}catch(failure){done({reason:failure.message});}
+        };
+        cylJob.postMessage([geo,v]);
+      }catch(err){
+        try{done({data:cylinderDecomposition(geo,v)});}catch(failure){done({reason:failure.message});}
+      }
+    },100);
+  }
+  function cylinderMode(on,restore=true){
+    if(cylindersOn===on)return;
+    cylindersOn=on;pause();stopCylinderJob();
+    $('cylPanel').hidden=!on;$('shapeLegend').hidden=on;$('cylToggle').setAttribute('aria-pressed',String(on));
+    if(on){previousCover=cover;setView(true);updateCylinders();}
+    else{cylKey='';cylData=null;cylFocus=-1;cylIndex.clear();if(restore)setView(previousCover);}
+    background=null;draw();
+  }
+  $('cylToggle').onclick=()=>cylinderMode(!cylindersOn);
+  $('bounds').onchange=()=>{background=null;draw();};
+  $('findLaunch').onclick=()=>{const i=launchCylinder();if(i>=0)focusCylinder(i);};
+  $('horizontal').onclick=()=>setSlope('0');
+  $('traceCylinder').onclick=()=>{
+    const g=cylData?.groups[cylFocus];if(!g)return;
+    const {t,sheet,p}=g.sample;launch={t,sheet,p:p.slice()};
+    $('limitType').value='distance';limitMode();$('limit').value=Math.min(20000,Math.ceil(g.circumference)+1);
+    limits=limitsFromInputs();fields();retrace();togglePlay();
+  };
+  function paintCylinders(g){
+    if(!cylindersOn||!cylData)return;
+    for(const [i,c] of cylData.groups.entries()){
+      // Identical colors join visually even across the auxiliary triangulation.
+      g.beginPath();
+      for(const patch of c.patches){
+        const points=patch.poly.map(layout.screen);g.moveTo(...points[0]);for(let k=1;k<4;k++)g.lineTo(...points[k]);g.closePath();
+      }
+      g.fillStyle=cylFocus<0||cylFocus===i?cylColors[i%cylColors.length]:'#e1e7df';g.fill();
+    }
+    if($('bounds').checked){
+      g.beginPath();for(const [i,c] of cylData.groups.entries()){
+        if(cylFocus>=0&&i!==cylFocus)continue;
+        for(const e of c.boundary){g.moveTo(...layout.screen(e.a));g.lineTo(...layout.screen(e.b));}
+      }
+      g.strokeStyle=cylFocus<0?'rgba(26,48,44,.53)':'#294a43';g.lineWidth=cylFocus<0 ? 0.55 : 1;g.stroke();
+    }
+  }
+  const worldFactor=sheet=>cover?sheet:1;
+  const launchDisplayDir=()=>mul(direction,cover?1:launch.sheet);
+  const toAngle=v=>(Math.atan2(v[1],v[0])*180/Math.PI+360)%360;
+  function readSlope(text){
+    if(/^[+]?(∞|infinity|inf|vertical)$/i.test(text.trim()))return Infinity;
+    if(/^[-−](∞|infinity|inf)$/i.test(text.trim()))return -Infinity;
+    return Parameters.expression(text,S.s);
+  }
+  function vector(m,dirSign){if(!Number.isFinite(m))return [0,dirSign*Math.sign(m)];return mul([1,m],dirSign/Math.hypot(1,m));}
+  function slopeOf(v){return Math.abs(v[0])<1e-14?'∞':fmt(v[1]/v[0],12);}
+  function orient(v){return Math.abs(v[0])<1e-14?Math.sign(v[1]):Math.sign(v[0]);}
+  function limitsFromInputs(){
+    const n=Number($('limit').value);
+    if($('limitType').value==='edges'){
+      if(!Number.isInteger(n)||n<1||n>5000)throw Error('Choose an integer from 1 to 5,000 crossings.');
+      return {edges:n,distance:Infinity};
+    }
+    if(!Number.isFinite(n)||n<=0||n>20000)throw Error('Choose a distance above 0 and at most 20,000.');
+    return {edges:Infinity,distance:n};
+  }
+  function location(p,prefer=launch){
+    const sheets=cover?[prefer.sheet,-prefer.sheet]:[prefer.sheet];
+    for(const sheet of sheets){
+      const local=mul(p,worldFactor(sheet));
+      for(const t of [prefer.t,...S.tiles.keys()]){
+        if(bary(S.tiles[t],local))return {t,sheet,p:local};
+      }
+    }
+    return null;
+  }
+  function fields(){
+    const p=mul(launch.p,worldFactor(launch.sheet));
+    $('px').value=fmt(p[0],12);$('py').value=fmt(p[1],12);
+    $('slope').value=slopeText;$('angle').value=fmt(toAngle(launchDisplayDir()),8);
+    $('coordsHint').textContent='The arch is centered on (0, 0). Vertex labels refer to the starting hexagon.';
+    dirSource='slope';
+  }
+  function pause(){playing=false;cancelAnimationFrame(anim);last=0;$('play').textContent='▶ Play';}
+  function retrace(){
+    pause();hover=null;pos=0;notice='';$('launchError').textContent='';
+    path=Corona.trace(S,launch,direction,limits);
+    for(const id of ['play','step','full','seek'])$(id).disabled=!path.length;
+    updateCylinders();
+    background=null;draw();
+  }
+  function setView(full){
+    if(cover===full)return;
+    cover=full;hover=null;$('coverView').setAttribute('aria-pressed',String(full));$('chainView').setAttribute('aria-pressed',String(!full));
+    $('stage').classList.toggle('full',cover);fields();layout=null;background=null;draw();
+  }
+  $('chainView').onclick=()=>{if(cylindersOn)cylinderMode(false,false);setView(false);};$('coverView').onclick=()=>setView(true);
+  function commitLaunch(){
+    const newLimits=limitsFromInputs();
+    const p=[Parameters.expression($('px').value,S.s),Parameters.expression($('py').value,S.s)];
+    const candidate=location(p);
+    if(!candidate)throw Error('Place the starting point inside a colored hexagon.');
+    let v,text;
+    if(dirSource==='angle'){
+      const a=Parameters.expression($('angle').value,S.s)*Math.PI/180;
+      v=[Math.cos(a),Math.sin(a)];if(Math.abs(v[0])<1e-14)v[0]=0;if(Math.abs(v[1])<1e-14)v[1]=0;
+      text=slopeOf(v);
+    }else{
+      text=$('slope').value.trim();const m=readSlope(text);if(!Number.isFinite(m))text='∞';
+      v=vector(m,orient(launchDisplayDir()));
+    }
+    direction=mul(v,cover?1:candidate.sheet);launch=candidate;slopeText=text;limits=newLimits;
+    fields();retrace();
+  }
+  function apply(){try{commitLaunch();}catch(e){$('launchError').textContent=e.message;}}
+  $('launchForm').onsubmit=e=>{e.preventDefault();apply();};
+  $('slope').oninput=()=>{dirSource='slope';};$('angle').oninput=()=>{dirSource='angle';};
+  $('reverse').onclick=()=>{direction=mul(direction,-1);fields();retrace();};
+  function limitMode(){
+    const edges=$('limitType').value==='edges';
+    $('limitLabel').textContent=edges?'Crossings':'Distance';$('limit').min=edges?'1':'0.000001';
+    $('limit').max=edges?'5000':'20000';$('limit').step=edges?'1':'any';
+  }
+  $('limitType').onchange=()=>{limitMode();$('limit').value=$('limitType').value==='edges'?600:100;apply();};
+  $('limit').onchange=apply;
+  function setSlope(text){
+    try{
+      const v=vector(readSlope(text),orient(launchDisplayDir()));
+      direction=mul(v,cover?1:launch.sheet);slopeText=Number.isFinite(readSlope(text))?text:'∞';fields();$('slopeError').textContent='';retrace();
+    }catch(e){$('slopeError').textContent=e.message;}
+  }
+  $('abForm').onsubmit=e=>{e.preventDefault();try{setSlope(Parameters.quadraticSlope($('a').value,$('b').value,17));}
+    catch(err){$('slopeError').textContent=err.message;}};
+  document.querySelectorAll('[data-slope]').forEach(b=>b.onclick=()=>setSlope(b.dataset.slope));
+  function demo(){
+    launch={t:0,sheet:1,p:[2+2*S.s-.95,.48]};slopeText='0';
+    $('abForm').reset();
+    direction=vector(readSlope(slopeText),1);$('limitType').value='edges';limitMode();$('limit').value=600;limits=limitsFromInputs();
+    $('slopeError').textContent='';fields();layout=null;retrace();
+  }
+  $('demo').onclick=demo;
+  $('random').onclick=()=>{
+    const choices=['0','1','-1','∞','1/2','2','-1/2','(1+√17)/4','√17'];
+    for(let i=0;i<32;i++){
+      const t=Math.floor(Math.random()*12),ids=Corona.triangles[Math.floor(Math.random()*4)];
+      const weights=ids.map(()=>1+Math.floor(Math.random()*8)),sum=weights.reduce((a,b)=>a+b);
+      const next={t,sheet:1,p:fromBary(S.tiles[t],{ids,w:weights.map(w=>w/sum)})};
+      const text=i<24?choices[Math.floor(Math.random()*choices.length)]:'0';
+      const v=vector(readSlope(text),Math.random()<.5?1:-1);
+      const trial=Corona.trace(S,next,v,{edges:1200,distance:Infinity});
+      if(trial.reason!=='closed'||trial.crossings<2)continue;
+      launch=next;direction=v;slopeText=text;$('limitType').value='edges';limitMode();$('limit').value=Math.max(100,trial.crossings+1);
+      limits=limitsFromInputs();fields();retrace();return;
+    }
+    notice='No closed sample found within the search limit. Try another draw.';draw();
+  };
+
+  function canvasSize(c){
+    const rect=c.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+    const w=rect.width,h=rect.height;
+    if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
+    return {w,h,dpr};
+  }
+  function setup(){
+    const {w,h,dpr}=canvasSize(canvas);
+    const sum=S.tiles.flat(),xmax=Math.max(...sum.map(p=>Math.abs(p[0]))),ymax=Math.max(...sum.map(p=>p[1]));
+    const margin=w<550?20:35, scale=Math.min((w-2*margin)/(2*xmax),(h-2*margin)/(ymax*(cover?2:1)));
+    const ox=w/2,oy=cover?h/2:(h+ymax*scale)/2;
+    layout={w,h,dpr,scale,screen:([x,y])=>[ox+x*scale,oy-y*scale],world:([x,y])=>[(x-ox)/scale,(oy-y)/scale]};
+    background=null;
+  }
+  function line(c,a,b,color,width,dash=[]){
+    c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();c.setLineDash([]);
+  }
+  function dotAt(c,p,r,fill,stroke){
+    c.fillStyle=fill;c.beginPath();c.arc(...p,r,0,2*Math.PI);c.fill();
+    if(stroke){c.lineWidth=1.5;c.strokeStyle=stroke;c.stroke();}
+  }
+  function arrow(c,a,b,color){
+    const dx=b[0]-a[0],dy=b[1]-a[1],n=Math.hypot(dx,dy);if(n<2)return;
+    line(c,a,b,color,1.8);const u=[dx/n,dy/n],normal=[-u[1],u[0]],base=sub(b,mul(u,6));
+    c.beginPath();c.moveTo(...b);c.lineTo(...add(base,mul(normal,3)));c.lineTo(...sub(base,mul(normal,3)));c.closePath();c.fillStyle=color;c.fill();
+  }
+  const screen=(p,h=1)=>layout.screen(mul(p,worldFactor(h)));
+  const labelPos=(e,h)=>{
+    const a=screen(e.a,h),b=screen(e.b,h),v=sub(b,a),n=norm(v),w=S.winding[e.t];
+    return add(mix(a,b,.5),mul([-v[1]/n,v[0]/n],w*(layout.w<550?7:9)));
+  };
+  function letter(c,e,h,focus){
+    const p=labelPos(e,h);c.font='600 '+(layout.w<550?9:11)+'px Georgia, serif';c.textAlign='center';c.textBaseline='middle';
+    c.lineWidth=2.8;c.strokeStyle='#fbfcf6';c.strokeText(e.label,...p);
+    c.fillStyle=focus?'#9c301d':e.sign<0?'#874234':'#245866';c.fillText(e.label,...p);
+  }
+  function makeBackground(){
+    const c=document.createElement('canvas');c.width=canvas.width;c.height=canvas.height;
+    const g=c.getContext('2d');g.scale(layout.dpr,layout.dpr);g.lineJoin='round';g.lineCap='round';
+    g.fillStyle='#f9faf5';g.fillRect(0,0,layout.w,layout.h);
+    for(const h of cover?[1,-1]:[1]){
+      S.tiles.forEach((poly,t)=>{
+        const pts=poly.map(p=>screen(p,h));
+        g.fillStyle=cylindersOn?'#e1e7df':Corona.color[Corona.names[t]];g.beginPath();pts.forEach((p,j)=>j?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fill();
+      });
+    }
+    paintCylinders(g);
+    for(const h of cover?[1,-1]:[1]){
+      for(const sides of S.sides)for(const e of sides){
+        if(!e.label&&e.t>e.to)continue;
+        const joined=cover&&e.label==='M';
+        line(g,screen(e.a,h),screen(e.b,h),e.label&&!joined?'#33594e':'#79968a',e.label&&!joined?1.55:.9);
+      }
+    }
+    if($('preview').checked&&path){
+      g.strokeStyle='#97654d';g.globalAlpha=.38;g.lineWidth=.85;g.beginPath();
+      for(const s of path.parts){g.moveTo(...screen(s.a,s.sheet));g.lineTo(...screen(s.b,s.sheet));}g.stroke();g.globalAlpha=1;
+    }
+    if($('letters').checked){
+      for(const h of cover?[1,-1]:[1])for(const e of S.sides.flat())if(e.label&&!(cover&&e.label==='M'))letter(g,e,h,false);
+    }
+    if($('vertices').checked){
+      const ps=S.tiles[launch.t].map(p=>screen(p,launch.sheet));
+      g.textAlign='center';g.textBaseline='middle';g.font='600 11px Georgia, serif';
+      ps.forEach((v,k)=>{
+        const u=sub(v,ps[(k+5)%6]),w=sub(ps[(k+1)%6],v);
+        const nx=-u[1]/norm(u)-w[1]/norm(w),ny=u[0]/norm(u)+w[0]/norm(w);
+        const q=add(v,mul([nx,ny],S.winding[launch.t]*12/(Math.hypot(nx,ny)||1)));
+        dotAt(g,v,2,'#445954');g.lineWidth=3;g.strokeStyle='#fbfcf6';g.strokeText('P'+'₀₁₂₃₄₅'[k],...q);
+        g.fillStyle='#283e39';g.fillText('P'+'₀₁₂₃₄₅'[k],...q);
+      });
+    }
+    return c;
+  }
+  function nearestEdge(pt){
+    let best=null,near=12;
+    for(const h of cover?[1,-1]:[1])for(const e of S.sides.flat()){
+      if(!e.label)continue;
+      const a=screen(e.a,h),b=screen(e.b,h),d=sub(b,a),r=Math.max(0,Math.min(1,dot(sub(pt,a),d)/dot(d,d)));
+      const dist=Math.min(norm(sub(pt,mix(a,b,r))),$('letters').checked?norm(sub(pt,labelPos(e,h))):Infinity);
+      if(dist<near){best={e,h};near=dist;}
+    }
+    return best;
+  }
+  function markPair(e,h){
+    const f=S.sides[e.to][e.j];
+    for(const [side,half] of [[e,h],[f,h*e.sign]]){
+      line(ctx,screen(side.a,half),screen(side.b,half),'#9b3b26',3);
+      if(side.label)letter(ctx,side,half,true);
+    }
+  }
+  function current(){
+    let lo=0,hi=path.parts.length;while(lo<hi){const mid=(lo+hi)>>1;if(path.parts[mid].end<=pos)lo=mid+1;else hi=mid;}return lo;
+  }
+  function drawDial(){
+    const {w,h,dpr}=canvasSize(dial);const g=dial.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+    const p=[w/2,h/2],r=Math.min(w,h)/2-2,v=launchDisplayDir();
+    g.beginPath();g.arc(...p,r,0,Math.PI*2);g.fillStyle='#edf3eb';g.fill();g.strokeStyle='#a5b8ac';g.lineWidth=1;g.stroke();
+    line(g,[2,p[1]],[w-2,p[1]],'#ccdad0',1);line(g,[p[0],2],[p[0],h-2],'#ccdad0',1);
+    arrow(g,p,add(p,[v[0]*(r-4),-v[1]*(r-4)]),'#235b4c');dotAt(g,p,2.1,'#235b4c');
+  }
+  function draw(){
+    if(!path)return;if(!layout)setup();if(!background)background=makeBackground();
+    ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(background,0,0);
+    ctx.setTransform(layout.dpr,0,0,layout.dpr,0,0);ctx.lineJoin='round';ctx.lineCap='round';
+    const index=current(),last=path.parts[index-1],s=path.parts[index];
+    const actual=s?mix(s.a,s.b,(pos-s.begin)/(s.end-s.begin)):last?(last.after||last.b):launch.p;
+    const h=s?s.sheet:last?(last.ns||last.sheet):launch.sheet;
+    const atEdge=last&&Math.abs(last.end-pos)<2e-8, hit=atEdge&&last.event==='pair';
+    if(hover&&!pointer)markPair(hover.e,hover.h);else if(hit)markPair(S.sides[last.t][last.j],last.sheet);
+    ctx.beginPath();ctx.strokeStyle='#a74025';ctx.lineWidth=1.6;
+    for(let i=0;i<index;i++){const a=path.parts[i];ctx.moveTo(...screen(a.a,a.sheet));ctx.lineTo(...screen(a.b,a.sheet));}
+    if(s){ctx.moveTo(...screen(s.a,h));ctx.lineTo(...screen(actual,h));}ctx.stroke();
+    dotAt(ctx,screen(launch.p,launch.sheet),4.4,'white','#25644e');
+    if(hit){dotAt(ctx,screen(last.b,last.sheet),4,'#fff','#9d3f26');}
+    const loc=screen(actual,h);
+    if(!pos||atEdge){const v=mul(direction,cover?1:h);arrow(ctx,loc,add(loc,[v[0]*22,-v[1]*22]),'#344b40');}
+    dotAt(ctx,loc,4.7,'#ad4529','white');
+    if(pointer?.moved)line(ctx,pointer.base,pointer.tip,'#376f5b',1.5,[4,3]);
+    $('seek').value=path.length?pos/path.length:0;$('distance').textContent=fmt(pos,2)+' / '+fmt(path.length,2);
+    const end=pos>=path.length-1e-10;
+    const endMessage={closed:'Closed orbit · returned to the launch state',singularity:'Stopped at a cone point',edges:'Edge limit reached',distance:'Distance limit reached',precision:'Numerical precision limit',cap:'Safety limit of 25,000 segments reached'};
+    const event=hit?'Edge '+last.label+' → '+last.label+' · '+(cover?'translation':last.ns!==last.sheet?'half-turn':'translation'):
+       atEdge&&last.event==='regular'?'Through a regular vertex':atEdge&&last.event==='seam'?'Across a shared side':null;
+    $('state').textContent=notice||(end?(endMessage[path.reason]||path.reason):event||(playing?'Moving':pos?'Paused':'Ready')+' · tile '+((s?.t??launch.t)+1));
+    $('counts').textContent=(last?.crossings||0)+' crossings · '+(last?.identifications||0)+' paired';
+    $('edgeHint').textContent=hover?'Pair '+hover.e.label+' · tile '+(hover.e.t+1)+' ↔ '+(hover.e.to+1):'Hover over an edge to see its partner.';
+    drawDial();
+  }
+  function togglePlay(){
+    if(playing){pause();draw();return;}if(!path.length)return;
+    if(pos>=path.length-1e-10)pos=0;playing=true;last=0;notice='';$('play').textContent='❚❚ Pause';
+    function frame(time){
+      if(!playing)return;if(last)pos=Math.min(path.length,pos+(time-last)/1000*Number($('speed').value)*2.1);
+      last=time;if(pos>=path.length)pause();draw();if(playing)anim=requestAnimationFrame(frame);
+    }
+    anim=requestAnimationFrame(frame);
+  }
+  $('play').onclick=togglePlay;$('restart').onclick=()=>{pause();pos=0;notice='';draw();};
+  $('step').onclick=()=>{pause();notice='';if(pos>=path.length-1e-10)pos=0;const next=path.parts[current()];if(next)pos=next.end;draw();};
+  $('full').onclick=()=>{pause();pos=path.length;notice='';draw();};
+  $('seek').oninput=e=>{pause();pos=Number(e.target.value)*path.length;notice='';draw();};
+  for(const id of ['letters','vertices','preview'])$(id).onchange=()=>{background=null;draw();};
+  function point(e,c){const r=c.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
+  function mouseAim(loc,dx,dy){
+    if(Math.hypot(dx,dy)<1)return;
+    const v=mul([dx,dy],1/Math.hypot(dx,dy));launch=loc;direction=mul(v,cover?1:loc.sheet);slopeText=slopeOf(v);fields();retrace();
+  }
+  canvas.onpointerdown=e=>{
+    if(e.button!==0||pointer)return;const pt=point(e,canvas);
+    const loc=norm(sub(pt,screen(launch.p,launch.sheet)))<6?launch:location(layout.world(pt));
+    if(!loc){notice='Click inside a colored hexagon.';draw();return;}
+    pause();canvas.setPointerCapture(e.pointerId);pointer={id:e.pointerId,loc,base:screen(loc.p,loc.sheet),press:pt,tip:pt,moved:false};hover=null;
+  };
+  canvas.onpointermove=e=>{
+    const pt=point(e,canvas);
+    if(!pointer){const next=nearestEdge(pt);if(next?.e!==hover?.e||next?.h!==hover?.h){hover=next;draw();}return;}
+    if(e.pointerId!==pointer.id)return;
+    pointer.tip=pt;if(norm(sub(pt,pointer.press))<5&&!pointer.moved)return;
+    pointer.moved=true;mouseAim(pointer.loc,pt[0]-pointer.base[0],pointer.base[1]-pt[1]);
+  };
+  canvas.onpointerup=e=>{
+    if(!pointer||e.pointerId!==pointer.id)return;
+    const a=pointer,pt=point(e,canvas);pointer=null;
+    if(a.moved||norm(sub(pt,a.press))>=5)mouseAim(a.loc,pt[0]-a.base[0],a.base[1]-pt[1]);
+    else{
+      const v=launchDisplayDir();launch=a.loc;direction=mul(v,cover?1:launch.sheet);fields();retrace();
+      if(cylindersOn&&cylData){const i=launchCylinder();if(i>=0)focusCylinder(i);}
+    }
+    if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);draw();
+  };
+  canvas.onlostpointercapture=canvas.onpointercancel=()=>{pointer=null;draw();};
+  canvas.onpointerleave=()=>{if(!pointer&&hover){hover=null;draw();}};
+  function dialAim(e){const [x,y]=point(e,dial),r=dial.getBoundingClientRect();mouseAim(launch,x-r.width/2,r.height/2-y);}
+  dial.onpointerdown=e=>{if(e.button)return;dial.setPointerCapture(e.pointerId);dialAim(e);};
+  dial.onpointermove=e=>{if(dial.hasPointerCapture(e.pointerId))dialAim(e);};
+  dial.onpointerup=e=>{if(dial.hasPointerCapture(e.pointerId)){dialAim(e);dial.releasePointerCapture(e.pointerId);}};
+  dial.onkeydown=e=>{
+    const d={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(!d&&e.key!=='Home')return;e.preventDefault();
+    const a=(e.key==='Home'?0:toAngle(launchDisplayDir())+d*(e.shiftKey ? 0.1 : 1))*Math.PI/180;
+    mouseAim(launch,20*Math.cos(a),20*Math.sin(a));
+  };
+  document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();togglePlay();}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){pause();draw();}});
+  new ResizeObserver(()=>{layout=null;draw();}).observe($('stage'));
+  demo();
+  if(window.location.hash==='#cylinders')cylinderMode(true);
+  window.addEventListener('hashchange',()=>{if(window.location.hash==='#cylinders')cylinderMode(true);});
+})();
+
+</script>
+</body></html>
